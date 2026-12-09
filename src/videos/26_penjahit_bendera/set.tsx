@@ -188,14 +188,26 @@ const Steam: React.FC<{p: V; f: number; big?: number}> = ({p, f, big = 1}) => (<
   {Array.from({length: 5}, (_, i) => { const u = ((f * 0.014 + i / 5) % 1);
     return <Glow key={i} c="#ffffff" p={[Math.sin(f * 0.07 + i * 2.1) * 0.08 * big, u * 0.55 * big, 0.03]} s={(0.03 + u * 0.07) * big} />; })}
 </group>);
-/** yellow measuring tape around the tailor's neck (head centre ~y1.08 for oldman) */
+/** yellow measuring tape: two SHORT thin strips hanging from the neck (restage:
+ * the old torus+long strips read as a ladder on the torso in every shot). The
+ * stretched tape only appears on the cloth while he is actually measuring. */
 const Meteran: React.FC<{p: V}> = ({p}) => (<group position={p}>
-  <Tor c={YELLOW} p={[0, -0.38, 0.02]} s={0.165} r={[1.25, 0, 0]} />
-  {[-0.07, 0.07].map((x, i) => <group key={i} position={[x, -0.57, 0.15]} rotation={[0.06, 0, x * 0.6]}>
-    <B c={YELLOW} p={[0, 0, 0]} s={[0.055, 0.4, 0.015]} />
-    {[0.14, 0.06, -0.02, -0.1, -0.18].map((y, k) => <B key={k} c="#3a2c22" p={[0, y, 0.012]} s={[0.05, 0.012, 0.005]} />)}
+  {[-0.04, 0.04].map((x, i) => <group key={i} position={[x, -0.48, 0.045]} rotation={[0.08, 0, x * 1.2]}>
+    <B c={YELLOW} p={[0, 0, 0]} s={[0.03, 0.15, 0.012]} />
+    {[-0.05, 0, 0.05].map((y, k) => <B key={k} c="#3a2c22" p={[0, y, 0.009]} s={[0.024, 0.007, 0.004]} />)}
   </group>)}
 </group>);
+/** big tailor scissors, blades snipping (secondary/action prop) */
+const Scissors: React.FC<{p: V; f: number; s?: number; r?: V}> = ({p, f, s: sc = 1, r}) => {
+  const open = 0.16 + 0.22 * Math.abs(Math.sin(f * 0.3));
+  return <group position={p} rotation={r} scale={[sc, sc, sc]}>
+    {[open, -open].map((a, i) => <group key={i} rotation={[0, 0, a]}>
+      <B c="#c8ccd4" p={[0.3, 0, 0]} s={[0.62, 0.055, 0.02]} />
+      <Tor c="#3a3e46" p={[-0.14, i ? 0.07 : -0.07, 0]} s={0.075} />
+    </group>)}
+    <Glow c={YELLOW} p={[0, 0, 0.03]} s={0.035} />
+  </group>;
+};
 /** folded cloth stack being handed over */
 const ClothFold: React.FC<{p: V; c: string; r?: V; s?: number}> = ({p, c, r, s = 1}) => (<group position={p} rotation={r} scale={[s, s, s]}>
   <B c={c} p={[0, 0, 0]} s={[0.56, 0.16, 0.42]} />
@@ -209,37 +221,37 @@ const Roll: React.FC<{p: V; c: string; h?: number; r?: V}> = ({p, c, h = 1.5, r}
   <Tor c="#8a6a48" p={[0, h * 0.55, 0]} s={0.18} r={[Math.PI / 2, 0, 0]} />
 </group>);
 /** big sewing machine: table, arm, moving needle, spinning wheel, cloth flowing */
-const SewingMachine: React.FC<{p: V; f: number; bunga?: boolean}> = ({p, f, bunga}) => (<group position={p}>
+const SewingMachine: React.FC<{p: V; f: number; bunga?: boolean}> = ({p, f, bunga}) => { const flow = ((f * 0.045) % 0.55); return <group position={[p[0], p[1] + Math.abs(Math.sin(f * 0.9)) * 0.012, p[2]]} rotation={[0, 0, Math.sin(f * 0.9) * 0.006]}>
   <B c="#6b4a2e" p={[0, 0.62, 0]} s={[1.7, 0.09, 0.8]} />
   {[[-0.75, -0.3], [0.75, -0.3], [-0.75, 0.3], [0.75, 0.3]].map(([x, z], i) => <B key={i} c="#4a3018" p={[x, 0.3, z]} s={[0.08, 0.6, 0.08]} />)}
   <B c="#2e3a44" p={[0.1, 1.02, -0.05]} s={[1.15, 0.22, 0.34]} />
   <B c="#2e3a44" p={[0.58, 0.82, -0.05]} s={[0.24, 0.42, 0.34]} />
   <B c="#2e3a44" p={[-0.42, 0.86, -0.05]} s={[0.2, 0.34, 0.3]} />
-  <C c="#c8ccd4" p={[-0.42, 0.68 + Math.abs(Math.sin(f * 0.55)) * 0.09, 0.02]} s={[0.018, 0.22, 0.018]} />
-  <group position={[0.78, 1.02, 0.16]} rotation={[0, 0, f * 0.22]}>
-    <Tor c="#8a8f9a" p={[0, 0, 0]} s={0.24} />
-    {[0, 1.05, 2.1].map((a, i) => <B key={i} c="#8a8f9a" p={[0, 0, 0]} s={[0.46, 0.035, 0.035]} r={[0, 0, a]} />)}
+  <C c="#c8ccd4" p={[-0.42, 0.66 + Math.abs(Math.sin(f * 0.95)) * 0.13, 0.02]} s={[0.02, 0.26, 0.02]} />
+  <group position={[0.78, 1.02, 0.16]} rotation={[0, 0, f * 0.34]}>
+    <Tor c="#8a8f9a" p={[0, 0, 0]} s={0.3} />
+    {[0, 1.05, 2.1].map((a, i) => <B key={i} c="#8a8f9a" p={[0, 0, 0]} s={[0.58, 0.04, 0.04]} r={[0, 0, a]} />)}
     <Glow c={YELLOW} p={[0, 0, 0.03]} s={0.05} />
   </group>
   {/* cloth flowing through: red / floral patch / white */}
-  <B c={RED} p={[-0.95, 0.7, 0.08]} s={[0.85, 0.04, 0.62]} r={[0, 0.15, 0.05]} />
+  <B c={RED} p={[-0.6 + flow * 0.4, 0.7 + Math.sin(f * 0.2) * 0.015, 0.08]} s={[0.52, 0.04, 0.62]} r={[0, 0.15, 0.05]} />
   {bunga
     ? <Tex id="bunga-mesin" p={[-0.35, 0.72, 0.14]} s={[0.55, 0.5]} r={[-Math.PI / 2 + 0.25, 0, 0.1]} draw={bungaTex} basic />
     : <B c={WHITE} p={[-0.3, 0.7, 0.1]} s={[0.6, 0.04, 0.58]} r={[0, -0.1, -0.03]} />}
-  <B c={WHITE} p={[0.35, 0.69, 0.12]} s={[0.7, 0.04, 0.6]} r={[0, 0.2, 0.04]} />
-  <C c={YELLOW} p={[0.45, 1.22, -0.05]} s={[0.05, 0.14, 0.05]} />
-</group>);
+  <B c={WHITE} p={[0.15 + flow, 0.69, 0.12]} s={[0.8, 0.04, 0.6]} r={[0, 0.2, 0.04]} />
+  <C c={YELLOW} p={[0.45, 1.22, -0.05]} s={[0.05, 0.14, 0.05]} r={[0, f * 0.3, 0]} />
+</group>; };
 /** waving flag banner: segmented red over white, optional floral patch in the middle */
 const FlagWave: React.FC<{p: V; f: number; w?: number; h?: number; bunga?: boolean}> = ({p, f, w = 2.6, h = 1.3, bunga}) => {
   const seg = 7, sw = w / seg;
   return <group position={p}>
     {Array.from({length: seg}, (_, i) => { const x = -w / 2 + sw * (i + 0.5);
-      const y = Math.sin(f * 0.09 + i * 0.85) * 0.07, rz = Math.cos(f * 0.09 + i * 0.85) * 0.1;
-      return <group key={i} position={[x, y, Math.sin(f * 0.07 + i) * 0.05]} rotation={[0, Math.sin(f * 0.08 + i * 0.7) * 0.22, rz]}>
+      const y = Math.sin(f * 0.11 + i * 0.85) * 0.13, rz = Math.cos(f * 0.11 + i * 0.85) * 0.18;
+      return <group key={i} position={[x, y, Math.sin(f * 0.07 + i) * 0.05]} rotation={[0, Math.sin(f * 0.1 + i * 0.7) * 0.34, rz]}>
         <B c={RED} p={[0, h / 4, 0]} s={[sw + 0.02, h / 2, 0.035]} />
         <B c={WHITE} p={[0, -h / 4, 0]} s={[sw + 0.02, h / 2, 0.035]} />
       </group>; })}
-    {bunga && <Tex id="bunga-bendera" p={[0, Math.sin(f * 0.09 + 3 * 0.85) * 0.07, 0.06]} s={[w * 0.2, h * 0.42]} draw={bungaTex} basic />}
+    {bunga && <Tex id="bunga-bendera" p={[0, Math.sin(f * 0.11 + 3 * 0.85) * 0.13, 0.06]} s={[w * 0.2, h * 0.42]} draw={bungaTex} basic />}
   </group>;
 };
 const Tree: React.FC<{p: V; s?: number; c?: string}> = ({p, s = 1, c = GREEN}) => (<group position={p} scale={[s, s, s]}>
@@ -250,7 +262,7 @@ const Tree: React.FC<{p: V; s?: number; c?: string}> = ({p, s = 1, c = GREEN}) =
   {[[0.3, 1.9], [-0.35, 1.65], [0.55, 1.3]].map(([x, y], i) => <Glow key={i} c={RED} p={[x, y, 0.45]} s={0.05} />)}
 </group>);
 const PotPlant: React.FC<{p: V; flower?: string; s?: number}> = ({p, flower = RED, s = 1}) => (<group position={p} scale={[s, s, s]}>
-  <C c="#b85a32" p={[0, 0.2, 0]} s={[0.24, 0.4, 0.24]} />
+  <C c="#b85a32" p={[0, 0.2, 0]} s={[0.24, 0.4, 0.18]} />
   <S c={GREEN_D} p={[0, 0.55, 0]} s={[0.3, 0.26, 0.3]} />
   <Glow c={flower} p={[0.16, 0.68, 0.16]} s={0.055} /><Glow c={YELLOW} p={[-0.14, 0.64, 0.18]} s={0.05} />
   <Glow c={flower} p={[0, 0.78, 0.1]} s={0.05} />
@@ -300,23 +312,26 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <Tex id="wall-bengkel" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#f3e2c2', RED, '#8a5a2e')} />
         <Floor id="floor-papan" draw={planks('#b8845a', '#a87448')} />
-        <Sign text="BENGKEL JAHIT" p={[0.5, 1.78, -1.8]} w={1.35} h={0.46} bg={RED_D} />
+        <Sign text="BENGKEL JAHIT" p={[0.05, 1.56, -1.8]} w={1.05} h={0.38} bg={RED_D} />
         {/* giant red cloth spread on the floor + measuring tape across it */}
         <B c={RED} p={[0.35, 0.05, 0.25]} s={[3.1, 0.05, 1.5]} r={[0, -0.06, 0]} />
         <B c={WHITE} p={[0.35, 0.04, 1.05]} s={[3.1, 0.04, 0.55]} r={[0, -0.06, 0]} />
-        <B c={YELLOW} p={[0.3, 0.12, 0.1]} s={[2.5, 0.025, 0.09]} r={[0, -0.18, 0]} />
-        {Array.from({length: 9}, (_, i) => <B key={i} c="#3a2c22" p={[-0.8 + i * 0.28, 0.14, 0.1 + (i - 4) * 0.05]} s={[0.02, 0.02, 0.07]} />)}
+        {/* stretched tape on the cloth, its end travelling with his hands */}
+        <B c={YELLOW} p={[-0.55 + Math.min(t / 0.58, 1) * 0.68, 0.13, 0.32]} s={[1.15 + Math.min(t / 0.58, 1) * 1.35, 0.03, 0.1]} />
+        {Array.from({length: 9}, (_, i) => <B key={i} c="#3a2c22" p={[-1.05 + i * 0.28, 0.155, 0.32]} s={[0.025, 0.02, 0.08]} />)}
+        <Glow c={RED_D} p={[-1.15 + Math.min(t / 0.58, 1) * 1.55, 0.17, 0.32]} s={0.055} />
+        <Scissors p={[0.82, 0.3 + Math.abs(Math.sin(f * 0.16)) * 0.1, 0.6]} f={f} s={1.15} r={[0, -0.3, -0.5]} />
         {/* rolls + mannequin + machine behind */}
         <Roll p={[-1.5, 0, -1.15]} c={RED} h={1.7} /><Roll p={[-1.16, 0, -1.25]} c={WHITE} h={1.55} />
         <Roll p={[1.62, 0, -1.2]} c={GREEN} h={1.6} /><Roll p={[1.3, 0, -1.3]} c={YELLOW} h={1.45} />
-        <group position={[1.55, 0, -0.85]}>
+        <group position={[0.98, 0, -0.95]}>
           <C c="#5a4028" p={[0, 0.45, 0]} s={[0.04, 0.9, 0.04]} />
           <S c="#e8d9b0" p={[0, 1.25, 0]} s={[0.3, 0.42, 0.24]} />
           <B c={RED} p={[0, 1.32, 0.1]} s={[0.5, 0.3, 0.3]} r={[0, 0, 0.12]} />
         </group>
         <WindowUnit p={[-1.9, 2.15, -1.86]} w={0.95} h={1.25} curtain={GREEN} />
         <LampHang p={[1.15, 3.15, -0.7]} f={f} />
-        <Meteran p={[-0.35, 1.02, -0.13]} />
+        <Meteran p={[-1.0 + Math.min(t / 0.58, 1) * 1.35 + Math.max(0, t - 0.58) * 0.35, 0.64, 0.22]} />
         <FgCloth />
       </group>;
     case 'insertpola':
@@ -324,13 +339,15 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Tex id="wall-bengkel" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#f3e2c2', RED, '#8a5a2e')} />
         <Floor id="floor-papan" draw={planks('#b8845a', '#a87448')} />
         <B c="#7a4a22" p={[0, 0.42, -0.75]} s={[3.0, 0.14, 0.85]} />
-        <Tex id="pola-besar" p={[0, 1.14, -0.65]} s={[1.1, 1.36]} r={[0, 0, -0.02]} draw={polaTex} basic />
+        <Tex id="pola-besar" p={[0, 1.14, -0.65]} s={[1.34, 1.62]} r={[0, 0, Math.sin(f * 0.05) * 0.015]} draw={polaTex} basic />
+        <Scissors p={[0.85, 0.55 + Math.abs(Math.sin(f * 0.14)) * 0.12, 0.25]} f={f} s={1.25} r={[0, -0.25, -0.6]} />
+        <B c={YELLOW} p={[0, 0.18, 0.45]} s={[2.6, 0.035, 0.12]} r={[0, 0.1, 0]} />
         <Roll p={[-1.35, 0.45, -0.5]} c={RED} h={1.05} /><Roll p={[1.4, 0.45, -0.55]} c={WHITE} h={0.95} />
         <LampHang p={[0, 3.0, -0.6]} f={f} />
         <FgCloth />
       </group>;
     case 'pasarkain': {
-      const cx = -1.25 + (1 - (1 - t) * (1 - t)) * 1.6;
+      const cx = t < 0.55 ? -1.35 + (1 - (1 - t / 0.55) * (1 - t / 0.55)) * 1.1 : -0.25 + (t - 0.55) * 0.33;
       return <group>
         <Sky f={f} />
         <Tex id="wall-pasar" p={[0, 1.6, -2.3]} s={[8.4, 3.2]} draw={wallPaint('#ffe9c8', '#f2a81e', '#c98d54')} />
@@ -343,7 +360,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <Cone c={[RED, GREEN][i]} p={[0, 1.95, 0]} s={[1.15, 0.45, 1.15]} />
           {[RED, WHITE, YELLOW, '#e85a7a', GREEN].map((c, k) => <Roll key={k} p={[-0.62 + k * 0.32, 0.55, -0.12 + (k % 2) * 0.3]} c={c} h={0.85} />)}
         </group>)}
-        <Meteran p={[cx, 1.08 + bob, -0.08]} />
+        <Meteran p={[cx, 1.08 + bob, 0.0]} />
+        <FlagWave p={[0, 2.72, -1.55]} f={f} w={2.2} h={0.62} />
         <FgCloth />
       </group>; }
     case 'labelharga':
@@ -351,13 +369,15 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Tex id="wall-pasar" p={[0, 1.6, -2.3]} s={[8.4, 3.2]} draw={wallPaint('#ffe9c8', '#f2a81e', '#c98d54')} />
         <Floor id="floor-tanah" draw={dirtPath('#c8a878', '#8a6a48')} />
         <B c="#7a4a22" p={[0, 0.42, -0.75]} s={[3.0, 0.14, 0.85]} />
-        <Tex id="label-besar" p={[0, 1.1, -0.65]} s={[1.12, 1.3]} r={[0, 0, 0.02]} draw={labelTex} basic />
+        <Tex id="label-besar" p={[0, 1.12, -0.65]} s={[1.38, 1.58]} r={[0, 0, Math.sin(f * 0.05) * 0.015]} draw={labelTex} basic />
+        <B c={RED} p={[0, 0.16, 0.5]} s={[2.9, 0.1, 0.7]} r={[0, -0.06, 0]} />
+        <B c={WHITE} p={[0, 0.24, 0.55]} s={[2.9, 0.05, 0.4]} r={[0, 0.05, 0]} />
         <Roll p={[-1.4, 0.45, -0.5]} c={WHITE} h={1.1} /><Roll p={[1.45, 0.45, -0.55]} c={GREEN} h={1.0} />
         <LampHang p={[0, 3.0, -0.6]} f={f} c={GREEN_D} />
         <FgCloth />
       </group>;
     case 'jalanpulang': {
-      const cx = -1.3 + (1 - (1 - t) * (1 - t)) * 1.85;
+      const cx = -1.45 + (1 - (1 - t) * (1 - t)) * 2.4;
       return <group>
         <Sky f={f} />
         <S c={GREEN} p={[-2.8, 0.55, -2.7]} s={[1.9, 1.1, 0.7]} />
@@ -368,16 +388,18 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c="#6e6258" p={[0, 0.05, -0.2]} s={[6.6, 0.1, 1.5]} />
         <B c={WHITE} p={[0, 0.11, -0.2]} s={[6.6, 0.025, 0.1]} />
         {/* village gate sign */}
-        <group position={[-1.18, 0, -1.35]}>
+        <group position={[1.05, 0, -1.5]}>
           {[-0.75, 0.75].map((x, i) => <C key={i} c="#7a4a22" p={[x, 1.0, 0]} s={[0.06, 2.0, 0.06]} />)}
-          <Sign text="DESA SUKAMAJU" p={[0, 2.05, 0.03]} w={1.55} h={0.44} bg={GREEN_D} />
+          <Sign text="DESA SUKAMAJU" p={[0, 2.0, 0.03]} w={1.35} h={0.4} bg={GREEN_D} />
         </group>
         <Tree p={[-2.3, 0, -1.3]} s={1.05} />
         {[-1.9, -0.9, 0.9].map((x, i) => <group key={i} position={[x, 0, -1.75]}>
           <C c="#5a4028" p={[0, 1.5, 0]} s={[0.04, 3.0, 0.04]} />
           <B c="#5a4028" p={[0, 2.75, 0]} s={[0.7, 0.05, 0.05]} />
         </group>)}
-        <Meteran p={[cx, 1.08 + bob, -0.13]} />
+        <Meteran p={[cx, 1.08 + bob, -0.04]} />
+        <Chicken p={[cx - 0.75, Math.abs(Math.sin(f * 0.35)) * 0.06, 0.45]} f={f} />
+        <Chicken p={[cx - 1.15, Math.abs(Math.sin(f * 0.35 + 2)) * 0.05, 0.7]} f={f + 9} />
         <Leaves f={f} n={6} />
         <FgCloth />
       </group>; }
@@ -393,9 +415,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
         {/* laundry line with red-white cloth */}
         <B c="#5a4028" p={[-1.55, 2.5, -1.1]} s={[1.9, 0.025, 0.025]} />
         {[RED, WHITE, RED].map((c, i) => <B key={i} c={c} p={[-2.15 + i * 0.6, 2.18 + Math.sin(f * 0.07 + i * 1.4) * 0.03, -1.1]} s={[0.5, 0.6, 0.03]} r={[0, 0, Math.sin(f * 0.06 + i) * 0.06]} />)}
-        <ClothFold p={[0.18, 0.72 + Math.sin(f * 0.1) * 0.02, 0.05]} c={RED} s={0.9} />
+        <ClothFold p={[0.1 + Math.min(t * 2, 1) * 0.42, 0.52 + Math.max(0, Math.sin((lf % 54) / 54 * Math.PI * 2 - 0.6)) * 0.34, 0.12]} c={RED} s={1.05} r={[0, 0, Math.sin(f * 0.12) * 0.08]} />
         <PotPlant p={[-1.9, 0, -0.5]} s={1.2} /><PotPlant p={[1.95, 0, -0.45]} flower={YELLOW} s={1.1} />
-        <Meteran p={[0.55, 1.08, -0.18]} />
+        <Meteran p={[0.5, 1.02, -0.09]} />
         <FgCloth />
       </group>;
     case 'dapurwarga':
@@ -422,9 +444,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <C c={RED} p={[-0.25, 0.78, 0.05]} s={[0.13, 0.24, 0.13]} />
           <Steam p={[-0.25, 0.92, 0.08]} f={f} big={0.8} />
         </group>
-        <ClothFold p={[0.05, 0.8 + Math.sin(f * 0.1) * 0.02, 0.05]} c={WHITE} s={1.0} />
+        {/* tablecloth unfolding wide between them */}
+        <group position={[-0.02, 0.46 + Math.max(0, Math.sin((lf % 54) / 54 * Math.PI * 2 - 0.6)) * 0.22, 0.1]} rotation={[0.15, 0, Math.sin(f * 0.1) * 0.05]}>
+          <B c={WHITE} p={[0, 0, 0]} s={[0.5 + Math.min(t * 1.8, 1) * 0.65, 0.05, 0.62]} />
+          <B c={RED} p={[0, 0.045, 0]} s={[0.45 + Math.min(t * 1.8, 1) * 0.62, 0.02, 0.1]} />
+        </group>
         <LampHang p={[-0.7, 3.15, -0.7]} f={f} c={GREEN_D} />
-        <Meteran p={[0.55, 1.08, -0.18]} />
+        <Meteran p={[0.52, 0.92, -0.09]} />
         <FgCloth />
       </group>;
     case 'sekolahsumbang':
@@ -440,8 +466,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <C c="#8a8f9a" p={[0, 1.55, 0]} s={[0.035, 3.1, 0.035]} />
           <FlagWave p={[0.42, 2.78, 0]} f={f} w={0.85} h={0.52} />
         </group>
-        <ClothFold p={[0.18, 0.82 + Math.sin(f * 0.12) * 0.03, 0.05]} c={WHITE} s={0.9} />
-        <Meteran p={[-0.55, 1.08, -0.18]} />
+        <ClothFold p={[-0.05, 0.5 + Math.max(0, Math.sin((lf % 54) / 54 * Math.PI * 2 - 0.6)) * 0.32, 0.12]} c={WHITE} s={1.05} r={[0, 0, Math.sin(f * 0.14) * 0.1]} />
+        <Meteran p={[-0.55, 0.92, -0.09]} />
         <Leaves f={f} n={6} />
         <FgCloth />
       </group>;
@@ -459,13 +485,14 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <S c="#c8a878" p={[0, 0.34, 0]} s={[0.36, 0.38, 0.32]} />
           <C c="#8a6a48" p={[0, 0.72, 0]} s={[0.14, 0.12, 0.14]} />
         </group>)}
-        <ClothFold p={[0.02, 0.84 + Math.sin(f * 0.1) * 0.02, 0.05]} c="#e8d9b0" s={1.0} />
+        <ClothFold p={[-0.55 + Math.min(Math.max((t - 0.35) * 2.2, 0), 1) * 1.05, 0.54 + Math.sin(Math.min(Math.max((t - 0.35) * 2.2, 0), 1) * Math.PI) * 0.3, 0.12]} c="#e8d9b0" s={1.05} r={[0, 0, Math.sin(f * 0.13) * 0.12]} />
+        <Chicken p={[1.55, Math.abs(Math.sin(f * 0.3)) * 0.05, 0.55]} f={f} />
         <Tree p={[2.55, 0, -1.5]} s={1.1} />
-        <Meteran p={[0.6, 1.08, -0.18]} />
+        <Meteran p={[0.54, 0.92, -0.09]} />
         <FgCloth />
       </group>;
     case 'balaidesa': {
-      const cx = t < 0.62 ? -1.15 + (1 - (1 - t / 0.62) * (1 - t / 0.62)) * 1.9 : 0.75;
+      const cx = t < 0.66 ? -1.25 + (1 - (1 - t / 0.66) * (1 - t / 0.66)) * 1.97 : 0.72;
       return <group>
         <Sky f={f} />
         <Tex id="wall-balai" p={[0, 2.05, -2.15]} s={[8.4, 4.1]} draw={wallPaint('#fdf0d0', GREEN, '#7a4a22')} />
@@ -477,10 +504,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c={RED} p={[0, 0.05, 0.3]} s={[4.3, 0.05, 1.15]} />
         <B c={WHITE} p={[0, 0.045, 1.25]} s={[4.3, 0.045, 0.75]} />
         <B c="#3a2c22" p={[0.1, 0.09, 0.72]} s={[0.62, 0.04, 0.55]} />
-        <B c={YELLOW} p={[-0.1, 0.13, -0.05]} s={[3.2, 0.025, 0.09]} r={[0, 0.05, 0]} />
+        <B c={YELLOW} p={[(-1.45 + cx) / 2, 0.14, 0.28]} s={[cx + 1.45, 0.03, 0.1]} />
+        {Array.from({length: 11}, (_, i) => <B key={i} c="#3a2c22" p={[-1.35 + i * 0.3, 0.165, 0.28]} s={[0.025, 0.02, 0.08]} />)}
+        <Glow c={RED_D} p={[cx + 0.28, 0.18, 0.28]} s={0.055} />
+        <Scissors p={[-1.55, 0.3 + Math.abs(Math.sin(f * 0.15)) * 0.1, 0.6]} f={f} s={1.2} r={[0, 0.3, -0.5]} />
         <ClothFold p={[-2.05, 0.18, -0.7]} c={RED} /><ClothFold p={[2.05, 0.18, -0.7]} c={WHITE} />
         <ClothFold p={[-1.7, 0.18, -1.15]} c={WHITE} s={0.9} /><ClothFold p={[1.75, 0.18, -1.15]} c={RED} s={0.9} />
-        <Meteran p={[cx, 1.08 + (t < 0.62 ? bob : 0), 0.07]} />
+        <Meteran p={[cx, (t < 0.66 ? 0.8 + bob : 1.0), 0.24]} />
         <Leaves f={f} n={5} />
       </group>; }
     case 'insertlubang':
@@ -488,8 +518,10 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Tex id="wall-balai" p={[0, 2.05, -2.15]} s={[8.4, 4.1]} draw={wallPaint('#fdf0d0', GREEN, '#7a4a22')} />
         <Floor id="floor-pendopo" draw={floorPaint('#d8c8a8', '#c4b090', '#8a7a5a', 9)} />
         <B c="#7a4a22" p={[0, 0.42, -0.75]} s={[3.2, 0.14, 0.85]} />
-        <Tex id="lubang-besar" p={[0, 1.12, -0.65]} s={[1.35, 1.25]} r={[0, 0, -0.015]} draw={lubangTex} basic />
-        <Sign text="KURANG SEPOTONG" p={[0, 0.32, -0.3]} w={1.25} h={0.36} bg={CREAM} fg={RED_D} r={[-0.25, 0, 0]} />
+        <Tex id="lubang-besar" p={[0, 1.16, -0.65]} s={[1.56, 1.42]} r={[0, 0, Math.sin(f * 0.04) * 0.012]} draw={lubangTex} basic />
+        <Sign text="KURANG SEPOTONG" p={[0, 0.72, -0.28]} w={1.18} h={0.34} bg={CREAM} fg={RED_D} r={[-0.18, 0, 0]} />
+        <B c={RED} p={[-0.9, 0.14, 0.55]} s={[1.7, 0.09, 0.65]} r={[0, 0.18, 0]} />
+        <B c={WHITE} p={[0.95, 0.14, 0.55]} s={[1.7, 0.09, 0.65]} r={[0, -0.15, 0]} />
         <ClothFold p={[-1.55, 0.62, -0.5]} c={RED} /><ClothFold p={[1.6, 0.62, -0.55]} c={WHITE} />
         <LampHang p={[0, 3.0, -0.6]} f={f} c={GREEN_D} />
         <FgCloth />
@@ -500,10 +532,11 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Floor id="floor-papanmalam" draw={planks('#6e4e34', '#5e4028')} />
         <WindowUnit p={[1.8, 2.2, -1.86]} w={1.0} h={1.35} curtain={RED_D} night />
         <Roll p={[-2.15, 0, -1.15]} c={RED_D} h={1.7} /><Roll p={[-1.78, 0, -1.25]} c="#c8c4b8" h={1.55} />
-        <SewingMachine p={[0.35, 0, -0.62]} f={f} />
+        <SewingMachine p={[0.18, 0, -0.62]} f={f} />
         <LampHang p={[0.35, 3.05, -0.5]} f={f} />
         <Glow c="#ffd98a" p={[0.35, 2.72, -0.35]} s={0.34 + 0.02 * Math.sin(f * 0.2)} />
-        <Meteran p={[-0.55, 1.08, -0.23]} />
+        <Meteran p={[-0.5, 0.92, -0.14]} />
+        <Steam p={[0.1, 0.95, 0.15]} f={f} big={0.9} />
         <FgCloth />
       </group>;
     case 'fajarluar':
@@ -513,15 +546,16 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Tex id="wall-fasad" p={[1.25, 1.8, -2.3]} s={[5.4, 3.6]} draw={wallPaint('#f3e2c2', RED, '#8a5a2e')} />
         <Cone c="#a85a2a" p={[1.25, 3.85, -2.2]} s={[2.5, 0.95, 1.1]} r={[0, Math.PI / 4, 0]} />
         <Floor id="floor-rumputfajar" draw={dirtPath('#5a9a4a', '#3a7030')} />
-        <Sign text="BENGKEL JAHIT" p={[0.2, 2.02, -2.12]} w={1.25} h={0.44} bg={RED_D} />
+        <Sign text="BENGKEL JAHIT" p={[0.2, 1.95, -2.12]} w={1.05} h={0.38} bg={RED_D} />
         <B c="#7a4a22" p={[0.7, 1.0, -2.18]} s={[0.85, 2.0, 0.1]} />
         <Glow c="#ffd98a" p={[1.85, 1.9, -2.1]} s={0.16} />
         {/* fence + crowing rooster */}
         {Array.from({length: 7}, (_, i) => <B key={i} c={i % 2 ? '#a8845a' : '#97744a'} p={[-2.3 + i * 0.5, 0.48, -1.05]} s={[0.32, 0.96, 0.07]} r={[0, 0, (R(i) - 0.5) * 0.05]} />)}
         <B c="#7a4a22" p={[-0.85, 0.72, -1.08]} s={[3.4, 0.09, 0.05]} />
-        <Chicken p={[0.64, 0.98, -1.0]} f={f} />
+        <group position={[0.95, 0.98 + Math.abs(Math.sin(f * 0.28)) * 0.07, -0.85]} scale={[1.35, 1.35, 1.35]}><Chicken p={[0, 0, 0]} f={f} /></group>
+        <Chicken p={[1.5, Math.abs(Math.sin(f * 0.32)) * 0.05, 0.35]} f={f + 5} />
         <Tree p={[-2.45, 0, -1.4]} s={1.1} c={GREEN_D} />
-        <Meteran p={[-0.45, 1.08, -0.13]} />
+        <Meteran p={[-0.5, 1.08, -0.04]} />
         <Leaves f={f} n={5} />
         <FgCloth />
       </group>;
@@ -534,8 +568,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c="#6b4a2e" p={[0, 1.3, -0.12]} s={[1.7, 2.6, 0.5]} />
           <B c="#3a2c22" p={[0, 1.3, 0.1]} s={[1.45, 2.35, 0.08]} />
           {[RED, GREEN, '#7a4a8c', YELLOW].map((c, i) => <B key={i} c={c} p={[-0.52 + i * 0.35, 1.55, 0.16]} s={[0.28, 1.15, 0.05]} r={[0, 0, Math.sin(f * 0.05 + i) * 0.03]} />)}
-          <group position={[-0.85, 0, 0.18]} rotation={[0, -0.9, 0]}><B c="#7a4a22" p={[0.42, 1.3, 0]} s={[0.84, 2.55, 0.07]} /></group>
-          <group position={[0.85, 0, 0.18]} rotation={[0, 0.75, 0]}><B c="#7a4a22" p={[-0.42, 1.3, 0]} s={[0.84, 2.55, 0.07]} /></group>
+          <group position={[-0.85, 0, 0.18]} rotation={[0, -0.15 - Math.min(t * 3, 1) * 0.95, 0]}><B c="#7a4a22" p={[0.42, 1.3, 0]} s={[0.84, 2.55, 0.07]} /></group>
+          <group position={[0.85, 0, 0.18]} rotation={[0, 0.12 + Math.min(t * 3, 1) * 0.8, 0]}><B c="#7a4a22" p={[-0.42, 1.3, 0]} s={[0.84, 2.55, 0.07]} /></group>
         </group>
         {/* wife photo on the wall */}
         <Tex id="foto-istri" p={[-1.32, 2.1, -1.84]} s={[0.92, 1.15]} r={[0, 0, -0.02]} draw={fotoIstriTex} basic />
@@ -548,13 +582,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c="#6b4a2e" p={[-0.78, 0.75, 0]} s={[0.09, 1.1, 0.85]} />
         </group>
         {/* the floral dress he lifts */}
-        <group position={[0.24, 0.95 + Math.sin(f * 0.08) * 0.03, -0.28]} rotation={[0, -0.15, Math.sin(f * 0.06) * 0.04]}>
-          <Tex id="baju-bunga" p={[0, 0, 0]} s={[0.5, 0.8]} draw={bungaTex} basic />
+        <group position={[0.35 - Math.max(0, t - 0.55) * 1.5, 0.64 + Math.max(0, Math.sin((lf % 54) / 54 * Math.PI * 2 - 0.6)) * 0.38, -0.1]} rotation={[0, -0.15, Math.sin(f * 0.08) * 0.07]}>
+          <Tex id="baju-bunga" p={[0, 0, 0]} s={[0.56, 0.84]} draw={bungaTex} basic />
           <B c="#5a4028" p={[0, 0.55, -0.02]} s={[0.5, 0.035, 0.035]} r={[0, 0, 0.18]} />
           <B c="#5a4028" p={[0, 0.55, -0.02]} s={[0.5, 0.035, 0.035]} r={[0, 0, -0.18]} />
         </group>
         <LampHang p={[-0.7, 3.15, -0.7]} f={f} />
-        <Meteran p={[-0.35, 1.08, -0.18]} />
+        <Meteran p={[t < 0.4 ? -0.15 + t * 0.83 : 0.18 - (t - 0.4) * 1.0, 1.02, -0.06]} />
         <FgCloth />
       </group>;
     case 'jahitbunga':
@@ -562,12 +596,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Tex id="wall-bengkel" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#f3e2c2', RED, '#8a5a2e')} />
         <Floor id="floor-papan" draw={planks('#b8845a', '#a87448')} />
         <WindowUnit p={[-1.95, 2.2, -1.86]} w={0.95} h={1.3} curtain={GREEN} />
-        <SewingMachine p={[0.35, 0, -0.62]} f={f} bunga />
+        <SewingMachine p={[0.18, 0, -0.62]} f={f} bunga />
         {/* flag growing behind: red-white with floral centre */}
         <FlagWave p={[0.55, 2.35, -1.55]} f={f} w={2.7} h={1.25} bunga />
         <Roll p={[2.25, 0, -1.1]} c={WHITE} h={1.5} />
         <LampHang p={[0.4, 3.2, -0.6]} f={f} />
-        <Meteran p={[-0.6, 1.08, -0.18]} />
+        <Meteran p={[-0.54, 0.92, -0.09]} />
+        <Steam p={[0.05, 0.95, 0.15]} f={f} big={0.9} />
         <FgCloth />
       </group>;
     case 'jalanbentang':
@@ -585,21 +620,21 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c="#6e6258" p={[0, 0.05, -0.1]} s={[6.8, 0.1, 2.2]} />
         <B c={WHITE} p={[0, 0.11, -0.1]} s={[6.8, 0.025, 0.1]} />
         {/* the giant flag spread across the whole street */}
-        <FlagWave p={[0, 1.28 + Math.sin(f * 0.06) * 0.05, -0.35]} f={f} w={4.5} h={1.55} bunga />
+        <FlagWave p={[0, 1.45 + Math.sin(f * 0.07) * 0.09, -0.55]} f={f} w={4.6} h={1.85} bunga />
         <Tree p={[-2.5, 0, -0.9]} s={1.0} /><Tree p={[2.55, 0, -0.85]} s={0.95} />
-        <Meteran p={[-0.95, 1.08, 0.17]} />
+        <Meteran p={[-0.82, 1.02, 0.41]} />
         <Leaves f={f} n={7} />
       </group>;
     case 'tiangkerek': {
-      const rise = 1.35 + t * 1.55;
+      const rise = 1.05 + t * 2.15;
       return <group>
         <Sky f={f} />
         <S c={GREEN} p={[-2.9, 0.5, -2.7]} s={[1.8, 1.0, 0.7]} />
         <S c={GREEN_D} p={[3.0, 0.45, -2.7]} s={[1.7, 0.95, 0.7]} />
         <Floor id="floor-lapangan-hijau" draw={grassField} />
-        <group position={[-1.02, 0, -1.5]}>
+        <group position={[-0.55, 0, -1.65]}>
           {[-0.7, 0.7].map((x, i) => <C key={i} c="#7a4a22" p={[x, 0.85, 0]} s={[0.05, 1.7, 0.05]} />)}
-          <Sign text="LAPANGAN DESA" p={[0, 1.85, 0.03]} w={1.5} h={0.44} bg={GREEN_D} />
+          <Sign text="LAPANGAN DESA" p={[0, 1.72, 0.03]} w={1.28} h={0.4} bg={GREEN_D} />
         </group>
         {/* tall flagpole + rising flag + rope to their hands */}
         <group position={[0.45, 0, -0.75]}>
@@ -609,8 +644,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <FlagWave p={[0.85, rise, 0]} f={f} w={1.7} h={0.95} bunga />
           <B c="#5a4028" p={[-0.55, rise / 2 + 0.45, 0.25]} s={[0.03, rise + 0.6, 0.03]} r={[0, 0, 0.42]} />
         </group>
-        <Tree p={[-2.4, 0, -1.35]} s={1.15} /><Tree p={[2.6, 0, -1.2]} s={1.0} />
-        <Meteran p={[-0.55, 1.08, -0.08]} />
+        <Tree p={[-2.75, 0, -1.35]} s={1.05} /><Tree p={[2.6, 0, -1.2]} s={1.0} />
+        <Meteran p={[-0.62, 1.05, 0.11]} />
         <Leaves f={f} n={6} />
       </group>; }
     case 'sekolahupacara':
@@ -625,7 +660,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <FlagWave p={[0.62, 3.25, 0]} f={f} w={1.25} h={0.72} bunga />
         </group>
         <WindowUnit p={[-2.35, 1.7, -2.06]} w={0.9} h={1.2} curtain={GREEN} />
-        <Meteran p={[1.2, 1.08, -0.68]} />
+        <Meteran p={[1.05, 1.08, -0.39]} />
         <Leaves f={f} n={6} />
         <PotPlant p={[-1.7, 0, 0.9]} s={1.1} /><PotPlant p={[1.75, 0, 0.95]} flower={YELLOW} s={1.05} />
       </group>;
@@ -644,9 +679,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <C c="#c8ccd4" p={[0, 1.55, 0]} s={[0.04, 3.1, 0.04]} />
           <Glow c={YELLOW} p={[0, 3.15, 0]} s={0.09} />
           <C c="#8a8f9a" p={[0, 0.16, 0]} s={[0.36, 0.32, 0.36]} />
-          <FlagWave p={[0.15, 2.32, 0]} f={f} w={3.3} h={1.55} bunga />
+          <FlagWave p={[0.15, 2.25, 0]} f={f} w={3.6} h={1.75} bunga />
         </group>
-        <Meteran p={[0, 1.08, 0.37]} />
+        <Meteran p={[0, 1.1, 0.51]} />
         <Leaves f={f} n={7} />
       </group>;
     default:

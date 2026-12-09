@@ -120,24 +120,39 @@ const Steam: React.FC<{p: V; f: number; big?: number}> = ({p, f, big = 1}) => (<
 </group>);
 /** white chef hat + red-brick checkered apron worn by the baker (head centre ~y1.09) */
 const Chef: React.FC<{p: V}> = ({p}) => (<group position={p}>
-  <C c="#ffffff" p={[0, 1.27, 0]} s={[0.235, 0.15, 0.235]} />
-  <S c="#ffffff" p={[0, 1.43, 0]} s={[0.26, 0.17, 0.26]} />
-  <S c="#fdf6e8" p={[-0.15, 1.37, 0.04]} s={[0.15, 0.12, 0.15]} />
-  <S c="#fdf6e8" p={[0.15, 1.37, 0.04]} s={[0.15, 0.12, 0.15]} />
-  <Tex id="apron-check" p={[0, 0.55, 0.21]} s={[0.37, 0.47]} draw={checkTex} basic />
+  {/* hat band sits LOW, overlapping the skull (was floating above the head); slight +x for side lean */}
+  <C c="#ffffff" p={[0.04, 1.18, 0]} s={[0.24, 0.17, 0.24]} />
+  <S c="#ffffff" p={[0.04, 1.33, 0]} s={[0.27, 0.17, 0.27]} />
+  <S c="#fdf6e8" p={[-0.11, 1.28, 0.04]} s={[0.15, 0.12, 0.15]} />
+  <S c="#fdf6e8" p={[0.19, 1.28, 0.04]} s={[0.15, 0.12, 0.15]} />
+  <Tex id="apron-check" p={[0.02, 0.52, 0.19]} s={[0.3, 0.42]} draw={checkTex} basic />
 </group>);
 /** a baked loaf: crust dome + pale score slashes */
 const Loaf: React.FC<{p: V; s?: number; r?: V}> = ({p, s = 1, r}) => (<group position={p} rotation={r} scale={[s, s, s]}>
-  <S c="#a85f22" p={[0, 0, 0]} s={[0.42, 0.27, 0.3]} />
-  <S c={CRUST} p={[0, 0.07, 0.1]} s={[0.36, 0.2, 0.22]} />
-  {[-0.2, 0, 0.2].map((x, i) => <B key={i} c={DOUGH} p={[x, 0.24, 0.16]} s={[0.16, 0.035, 0.05]} r={[0.3, 0, 0.5]} />)}
+  <S c="#8a4f1a" p={[0, -0.05, 0]} s={[0.44, 0.24, 0.3]} />
+  <S c="#c47a2e" p={[0, 0.02, 0.05]} s={[0.42, 0.26, 0.29]} />
+  <S c="#e0a24e" p={[0, 0.11, 0.12]} s={[0.34, 0.18, 0.21]} />
+  {[-0.21, 0, 0.21].map((x, i) => <group key={i}>
+    <B c="#7e4413" p={[x, 0.23, 0.2]} s={[0.2, 0.05, 0.05]} r={[0.35, 0, 0.55]} />
+    <B c="#f7e3b0" p={[x, 0.255, 0.21]} s={[0.17, 0.045, 0.05]} r={[0.35, 0, 0.55]} />
+  </group>)}
 </group>);
 /** the giant loaf — story hero, grows between shots */
 const GiantLoaf: React.FC<{p: V; s?: number; r?: V}> = ({p, s = 1, r}) => (<group position={p} rotation={r} scale={[s, s, s]}>
-  <S c="#a85f22" p={[0, 0, 0]} s={[1.35, 1.05, 0.85]} />
-  <S c={CRUST} p={[-0.15, 0.22, 0.35]} s={[1.1, 0.8, 0.55]} />
-  {[-0.65, -0.2, 0.25, 0.7].map((x, i) => <B key={i} c={DOUGH} p={[x, 0.82 - Math.abs(x) * 0.28, 0.62]} s={[0.42, 0.07, 0.08]} r={[0.35, 0, 0.55]} />)}
-  <S c={DOUGH} p={[0.75, -0.55, 0.45]} s={[0.5, 0.42, 0.4]} />
+  {/* elongated loaf (not a ball): dark base crust -> golden body -> pale-gold crown */}
+  <S c="#7e4413" p={[0, -0.28, 0]} s={[1.5, 0.78, 0.84]} />
+  <S c="#a8641f" p={[0, -0.05, 0.08]} s={[1.52, 0.92, 0.85]} />
+  <S c="#c98536" p={[-0.08, 0.28, 0.3]} s={[1.28, 0.68, 0.6]} />
+  <S c="#eec27a" p={[-0.15, 0.48, 0.42]} s={[0.95, 0.45, 0.45]} />
+  {/* big diagonal score slashes across the crown: dark groove + pale opened crumb */}
+  {[-0.85, -0.3, 0.25, 0.8].map((x, i) => <group key={i}>
+    <B c="#7e4413" p={[x, 0.78 - Math.abs(x) * 0.22, 0.66]} s={[0.52, 0.1, 0.09]} r={[0.4, 0, 0.55]} />
+    <B c="#fbeec4" p={[x, 0.83 - Math.abs(x) * 0.22, 0.68]} s={[0.46, 0.09, 0.09]} r={[0.4, 0, 0.55]} />
+  </group>)}
+  {/* baked speckles / flour dusting on the crust front */}
+  {Array.from({length: 14}, (_, i) => <S key={`sp${i}`} c={i % 3 ? '#8a4f1a' : '#f2d492'}
+    p={[-1.15 + R(i + 31) * 2.3, -0.55 + R(i + 47) * 0.95, 0.78 - Math.abs(-1.15 + R(i + 31) * 2.3) * 0.22]}
+    s={[0.05 + R(i) * 0.05, 0.035, 0.03]} />)}
 </group>);
 const Sack: React.FC<{p: V; s?: number; r?: V; label?: string}> = ({p, s = 1, r, label = 'TEPUNG'}) => (<group position={p} rotation={r} scale={[s, s, s]}>
   <S c="#e8d9b0" p={[0, 0, 0]} s={[0.34, 0.42, 0.28]} />
@@ -199,7 +214,7 @@ const Wall: React.FC<{id: string; draw: (g: G, w: number, h: number) => void}> =
 const Facade: React.FC<{sign: string}> = ({sign}) => (<group>
   <Tex id="wall-fasad" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#f7e3b0', CRUST, BRICK_D)} />
   {Array.from({length: 9}, (_, i) => <B key={i} c={i % 2 ? CREAM : BRICK} p={[-1.9 + i * 0.475, 2.72, -1.4]} s={[0.475, 0.05, 0.95]} r={[0.42, 0, 0]} />)}
-  <Sign text={sign} p={[-0.75, 2.3, -1.8]} w={1.25} h={0.44} bg={BRICK} />
+  <Sign text={sign} p={[-0.42, 2.28, -1.8]} w={1.12} h={0.42} bg={BRICK} />
   <B c={WOOD_D} p={[0.85, 1.0, -1.82]} s={[1.15, 2.0, 0.12]} />
   <B c="#2a1a10" p={[0.85, 0.98, -1.74]} s={[0.95, 1.86, 0.06]} />
   <B c={WOOD_D} p={[-1.35, 1.55, -1.82]} s={[1.3, 1.25, 0.1]} />
@@ -223,6 +238,23 @@ const Bunting: React.FC<{f: number; y?: number}> = ({f, y = 2.9}) => (<group>
     s={[0.17, 0.34, 0.03]} r={[Math.PI, 0, Math.sin(f * 0.07 + i * 1.3) * 0.12]} />)}
 </group>);
 
+/** falling crumbs from a cut / loaf surface */
+const Crumbs: React.FC<{f: number; x: number; y: number; z?: number; n?: number}> = ({f, x, y, z = 0.15, n = 7}) => (<group>
+  {Array.from({length: n}, (_, i) => { const u = (f * 0.035 + i / n) % 1;
+    return <S key={i} c={i % 2 ? DOUGH : CRUST} p={[x + (R(i + 5) - 0.5) * 0.3, y - u * (y - 0.06), z]} s={[0.045, 0.035, 0.03]} />; })}
+</group>);
+/** dust puffs kicked up behind a runner at world x */
+const Dust: React.FC<{f: number; x: number; z?: number}> = ({f, x, z = 0.1}) => (<group>
+  {Array.from({length: 5}, (_, i) => { const u = (f * 0.05 + i / 5) % 1;
+    return <Glow key={i} c="#e8d9b8" p={[x - 0.22 - u * 0.45, 0.08 + u * 0.22, z]} s={0.035 + u * 0.06} />; })}
+</group>);
+/** falling party confetti */
+const Confetti: React.FC<{f: number}> = ({f}) => (<group>
+  {Array.from({length: 22}, (_, i) => { const u = (f * 0.012 + R(i + 9)) % 1;
+    return <B key={i} c={[BRICK, '#f2c230', CREAM, CRUST, '#5a7a30'][i % 5]}
+      p={[-2.2 + R(i + 3) * 4.4 + Math.sin(f * 0.06 + i) * 0.12, 3.1 - u * 2.9, -0.5 + R(i + 7) * 0.7]}
+      s={[0.09, 0.05, 0.02]} r={[f * 0.05 + i, i, f * 0.04]} />; })}
+</group>);
 export const SetBefore: React.FC<P> = ({f}) => {
   const {name, t, lf} = shotAt(f);
   const bob = Math.abs(Math.sin(lf * 0.32)) * 0.05;
@@ -231,13 +263,14 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <Wall id="wall-toko" draw={wallPaint('#f7e3b0', CRUST, BRICK_D)} />
         <Floor id="floor-toko" draw={floorPaint('#e8c898', '#d8b078', '#a87a48', 8)} />
-        <Sign text="TOKO ROTI" p={[-0.45, 2.18, -1.78]} w={1.25} h={0.46} bg={BRICK} />
+        <Sign text="TOKO ROTI" p={[-0.35, 2.12, -1.78]} w={1.12} h={0.42} bg={BRICK} r={[0, 0, Math.sin(f * 0.09) * 0.02]} />
         <ShelfBread p={[-2.15, 0, -1.35]} />
-        <GiantLoaf p={[0.95, 1.18, -0.95]} s={1.12 + t * 0.05} />
+        <GiantLoaf p={[0.98 - t * 0.14, 1.12, -0.95]} s={1.0 + t * 0.22} />
+        <Crumbs f={f} x={-0.15} y={1.5} z={0.05} />
         <Steam p={[0.95, 2.35, -0.7]} f={f} big={1.3} />
-        <Etalase p={[-1.55, 0, -0.55]} r={[0, 0.25, 0]} />
+        <Etalase p={[-1.55 - t * 0.12, 0, -0.55]} r={[0, 0.25, Math.sin(f * 0.22) * 0.02]} />
         <LampHang p={[-1.2, 3.05, -0.7]} f={f} />
-        <Chef p={[-0.62, 0, -0.15]} />
+        <Chef p={[-0.45 - t * 0.35, 0, -0.15]} />
         <FgCrates />
       </group>;
     case 'jalanroti':
@@ -245,14 +278,15 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sky f={f} />
         <Facade sign="TOKO ROTI" />
         <Floor id="floor-jalan" draw={roadPaint} />
-        <GiantLoaf p={[0.85, 1.05, -1.15]} s={1.0 + t * 0.06} />
+        <GiantLoaf p={[0.88 - t * 0.12, 1.02, -1.15]} s={0.92 + t * 0.2} />
+        <Crumbs f={f} x={0.05} y={1.4} z={-0.3} />
         <Steam p={[0.85, 2.2, -0.9]} f={f} big={1.2} />
         <TreeWarm p={[-2.45, 0, -1.15]} s={0.95} />
-        <Chef p={[-0.78, bob * 0.4, -0.05]} />
+        <Chef p={[-0.55 - t * 0.3, bob * 0.3, -0.05]} />
         <FgCrates />
       </group>;
     case 'adonan': {
-      const rise = 0.75 + t * 0.45;
+      const rise = 0.7 + t * 0.65;
       return <group>
         <Wall id="wall-dapur" draw={wallPaint('#f2dfae', '#d8a860', '#8a5a2e')} />
         <Floor id="floor-dapur" draw={floorPaint('#d8b078', '#c89a5e', '#8a5a2e', 8)} />
@@ -265,7 +299,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <C c={BRICK} p={[0, 0.3, 0]} s={[0.26, 0.1, 0.26]} />
           <Sign text="RAGI" p={[0, 0, 0.25]} w={0.4} h={0.2} bg={CREAM} fg={BRICK_D} />
         </group>
-        <Sign text="RAGI 2x LIPAT" p={[0, 2.25, -1.78]} w={1.5} h={0.46} bg={BRICK} />
+        <Sign text="RAGI 2x LIPAT" p={[0, 2.18, -1.78]} w={1.32} h={0.44} bg={BRICK} />
         <Sack p={[-0.98, 1.12, -0.6]} s={0.8} />
         <LampHang p={[0, 3.0, -0.6]} f={f} />
         <Sack p={[-0.85, 0.36, 0.55]} s={0.9} /><Sack p={[0.88, 0.34, 0.6]} s={0.85} label="GANDUM" />
@@ -280,10 +314,16 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <mesh position={[1.45, 2.15, -1.79]}><planeGeometry args={[0.98, 1.28]} /><meshBasicMaterial color="#7a9ac8" toneMapped={false} /></mesh>
         <Glow c="#ffe9a0" p={[1.68, 1.78, -1.74]} s={0.17} />
         <B c={WOOD_D} p={[1.45, 2.15, -1.74]} s={[0.06, 1.28, 0.04]} />
-        <Sign text="DAPUR SUBUH" p={[-0.75, 2.2, -1.78]} w={1.4} h={0.44} bg={BRICK} />
-        <Table p={[0.55, 0, -0.55]} w={2.3} />
-        <S c={DOUGH} p={[0.35, 0.9, -0.55]} s={[0.62, 0.34, 0.45]} />
-        <S c="#f2d492" p={[0.42, 1.0, -0.42]} s={[0.42, 0.25, 0.34]} />
+        <Sign text="DAPUR SUBUH" p={[-0.5, 2.08, -1.78]} w={1.12} h={0.4} bg={BRICK} />
+        <Table p={[0.55, 0, -0.85]} w={2.1} />
+        {(() => { const dn = 0.5 - 0.5 * Math.sin((lf % 24) / 24 * Math.PI * 2 - 1.0); return <group>
+          {/* dough SQUASHES under each kneading strike, bulges sideways, flour bursts up */}
+          <S c={DOUGH} p={[0.18, 0.9 - dn * 0.05, -0.7]} s={[0.44 + dn * 0.1, 0.28 - dn * 0.1, 0.38 + dn * 0.05]} />
+          <S c="#f2d492" p={[0.22, 1.0 - dn * 0.08, -0.6]} s={[0.32 + dn * 0.06, 0.2 - dn * 0.07, 0.28]} />
+          {Array.from({length: 9}, (_, i) => <Glow key={i} c="#ffffff"
+            p={[0.0 + R(i + 2) * 0.5 + Math.sin(i * 2.4) * dn * 0.14, 1.12 + dn * (0.12 + R(i) * 0.28), -0.3]}
+            s={0.03 + dn * 0.055} />)}
+        </group>; })()}
         {/* dreamed trophy on shelf */}
         <group position={[-1.7, 1.85, -1.55]}>
           <B c={WOOD} p={[0, -0.42, 0]} s={[0.85, 0.07, 0.4]} />
@@ -294,7 +334,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         </group>
         <Sack p={[1.75, 0.42, -0.9]} s={0.95} /><Sack p={[-1.85, 0.4, -0.75]} s={0.85} label="GANDUM" />
         <LampHang p={[-0.7, 3.05, -0.7]} f={f} />
-        <Chef p={[-0.72, 0, -0.2]} />
+        <Chef p={[lf < 108 ? -0.48 + 0.13 * (0.5 - 0.5 * Math.sin((lf % 24) / 24 * Math.PI * 2 - 1.0)) : -0.5, lf < 108 ? -0.14 : bob * 0.5, -0.05]} />
         <FgCrates />
       </group>;
     case 'pasar':
@@ -302,7 +342,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sky f={f} />
         <Wall id="wall-pasar" draw={wallPaint('#ffe9c8', '#e8a02a', '#b57a42')} />
         <Floor id="floor-tanah" draw={dirtPath('#c8a878', '#8a6a48')} />
-        <Sign text="PASAR TEPUNG" p={[0.05, 2.32, -1.8]} w={1.55} h={0.46} bg={BRICK} />
+        <Sign text="PASAR TEPUNG" p={[0, 2.22, -1.8]} w={1.38} h={0.44} bg={BRICK} />
         {[-1.75, 0.15, 1.9].map((x, i) => <group key={i} position={[x, 0, -1.35]}>
           <B c={WOOD} p={[0, 0.5, 0]} s={[1.55, 0.1, 0.8]} />
           {[[-0.68, -0.3], [0.68, -0.3], [-0.68, 0.3], [0.68, 0.3]].map(([lx, lz], k) => <B key={k} c={WOOD_D} p={[lx, 0.25, lz]} s={[0.07, 0.5, 0.07]} />)}
@@ -310,19 +350,19 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <Cone c={[BRICK, '#e8a02a', CREAM][i]} p={[0, 1.92, 0]} s={[1.08, 0.44, 1.08]} />
           <Sack p={[-0.42, 0.82, 0.05]} s={0.62} /><Sack p={[0.4, 0.82, -0.05]} s={0.58} label="GANDUM" />
         </group>)}
-        <Sack p={[0.18, 1.08 + Math.sin(f * 0.12) * 0.03, -0.25]} s={0.8} />
+        <Sack p={[0.05, 1.22 + Math.abs(Math.sin(f * 0.09)) * 0.14, -0.25]} s={0.85} r={[0, 0, Math.sin(f * 0.09) * 0.08]} />
         <Chef p={[-0.5, 0, -0.18]} />
         <FgCrates />
       </group>;
     case 'gang': {
-      const cx = -1.15 + (1 - (1 - t) * (1 - t)) * 1.4;
+      const cx = -1.3 + (1 - (1 - t) * (1 - t)) * 1.75;
       return <group>
         <Sky f={f} />
         <Wall id="wall-gang" draw={wallPaint('#f7e3b8', '#d88a3a', '#a86a3a')} />
         <Floor id="floor-paving" draw={floorPaint('#d8b898', '#c8a888', '#8a6a48', 8)} />
         <B c="#e8c898" p={[-2.4, 1.7, -0.4]} s={[0.7, 3.4, 2.6]} />
         <B c="#d8b088" p={[2.45, 1.7, -0.4]} s={[0.7, 3.4, 2.6]} />
-        <Sign text="GANG KAMPUNG" p={[-0.4, 2.3, -1.8]} w={1.5} h={0.44} bg={CREAM} fg={BRICK_D} r={[0, 0, -0.03]} />
+        <Sign text="GANG KAMPUNG" p={[-0.2, 2.22, -1.8]} w={1.32} h={0.42} bg={CREAM} fg={BRICK_D} r={[0, 0, -0.03]} />
         <B c={WOOD_D} p={[0, 3.12, -1.2]} s={[4.2, 0.025, 0.025]} />
         {[-1.5, -0.75, 0.05, 0.85, 1.6].map((x, i) => <B key={i} c={[BRICK, CREAM, '#f2c230', '#e88a5a', '#ffffff'][i]}
           p={[x, 2.8 + Math.sin(f * 0.07 + i * 1.4) * 0.03, -1.2]} s={[0.55, 0.62, 0.03]} r={[0, 0, Math.sin(f * 0.06 + i) * 0.06]} />)}
@@ -336,18 +376,34 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sky f={f} />
         <Wall id="wall-giling" draw={wallPaint('#e8d9b8', '#b89a6a', '#7a5a3a')} />
         <Floor id="floor-batu" draw={floorPaint('#b8a888', '#a08a68', '#6a5638', 7)} />
-        <Sign text="GILING GANDUM" p={[-0.7, 2.2, -1.78]} w={1.5} h={0.44} bg={BRICK} />
+        <Sign text="GILING GANDUM" p={[-0.15, 2.1, -1.78]} w={1.05} h={0.42} bg={BRICK} />
         {/* great grinding wheel turning */}
-        <group position={[0.85, 1.35, -0.95]} rotation={[0, 0, -f * 0.045]}>
+        <group position={[0.8, 1.35, -0.95]} rotation={[0, 0, lf * Math.PI / 36]}>
           <Tor c="#8a7a62" p={[0, 0, 0]} s={1.05} />
           <Tor c={WOOD_D} p={[0, 0, 0.06]} s={0.72} />
           {[0, 1, 2, 3].map((i) => <B key={i} c={WOOD} p={[0, 0, 0.03]} s={[2.0, 0.11, 0.08]} r={[0, 0, i * Math.PI / 4]} />)}
           <C c={WOOD_D} p={[0, 0, 0.08]} s={[0.17, 0.22, 0.17]} r={[Math.PI / 2, 0, 0]} />
         </group>
-        <B c={WOOD_D} p={[0.85, 0.28, -0.95]} s={[1.7, 0.16, 0.7]} />
+        <B c={WOOD_D} p={[0.8, 0.28, -0.95]} s={[1.7, 0.16, 0.7]} />
+        {/* hopper pouring grain into the wheel + flour stream + growing flour pile */}
+        <Cone c={WOOD} p={[0.8, 2.62, -0.9]} s={[0.42, 0.5, 0.42]} r={[Math.PI, 0, 0]} />
+        {Array.from({length: 8}, (_, i) => { const u2 = (f * 0.045 + i / 8) % 1;
+          return <S key={`gr${i}`} c="#e8b84a" p={[0.8 + (R(i) - 0.5) * 0.12, 2.42 - u2 * 0.55, -0.55]} s={[0.035, 0.05, 0.03]} />; })}
+        {Array.from({length: 8}, (_, i) => { const u2 = (f * 0.04 + i / 8) % 1;
+          return <Glow key={`fl${i}`} c="#ffffff" p={[1.35 + (R(i + 4) - 0.5) * 0.14, 0.95 - u2 * 0.6, -0.4]} s={0.04 + u2 * 0.03} />; })}
+        <S c="#fdf6e8" p={[1.35, 0.16, -0.45]} s={[0.42 + t * 0.22, 0.24 + t * 0.14, 0.38]} />
+        {/* crank handle EXACTLY where putar_jam hands circle: hx=0.34+0.17cos, hy~0.95+0.17sin (36f) */}
+        {(() => { const ph = (lf % 36) / 36 * Math.PI * 2, kx = -0.62 + 0.34 + 0.17 * Math.cos(ph), ky = 0.66 + 0.17 * Math.sin(ph);
+          return <group>
+            <Tor c={WOOD_D} p={[-0.28, 0.66, 0.02]} s={0.19} />
+            <B c={WOOD} p={[-0.28, 0.66, 0.04]} s={[0.38, 0.06, 0.05]} r={[0, 0, ph]} />
+            <B c={WOOD} p={[-0.28, 0.66, 0.04]} s={[0.06, 0.38, 0.05]} r={[0, 0, ph]} />
+            <C c={BRICK} p={[kx, ky, 0.1]} s={[0.055, 0.16, 0.055]} r={[Math.PI / 2, 0, 0]} />
+            <B c="#5a5e6a" p={[0.15, 0.66, -0.35]} s={[0.9, 0.07, 0.07]} r={[0, 0.5, 0]} />
+          </group>; })()}
         <Sack p={[-1.8, 0.42, -1.0]} label="GANDUM" /><Sack p={[-1.15, 0.4, -0.65]} s={0.85} />
         <S c="#f2d492" p={[1.95, 0.22, -0.55]} s={[0.55, 0.3, 0.45]} />
-        <Chef p={[-0.68, 0, -0.15]} />
+        <Chef p={[-0.62, -0.02, -0.15]} />
         <FgCrates />
       </group>;
     case 'ragi':
@@ -357,31 +413,31 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sign text="RAGI x2" p={[-0.25, 2.12, -1.78]} w={1.05} h={0.46} bg={BRICK} />
         <Table p={[0.15, 0, -0.45]} w={1.9} />
         <C c={BRICK} p={[0.22, 0.94, -0.45]} s={[0.5, 0.36, 0.5]} />
-        <S c={DOUGH} p={[0.22, 1.12 + t * 0.12, -0.45]} s={[0.44 + t * 0.12, 0.3 + t * 0.1, 0.44]} />
+        <S c={DOUGH} p={[0.22, 1.12 + t * 0.2, -0.45]} s={[0.44 + t * 0.2, 0.3 + t * 0.18, 0.44 + t * 0.1]} />
         {/* tilted yeast jar pouring */}
-        <group position={[0.0, 1.18 + Math.sin(f * 0.1) * 0.02, -0.15]} rotation={[0, 0, -1.9]} scale={[0.72, 0.72, 0.72]}>
+        <group position={[0.0, 1.18 + Math.sin(f * 0.1) * 0.02, -0.15]} rotation={[0, 0, -1.9 + Math.sin(f * 0.11) * 0.18]} scale={[0.72, 0.72, 0.72]}>
           <C c="#fdf6e8" p={[0, 0, 0]} s={[0.22, 0.5, 0.22]} />
           <Sign text="RAGI" p={[0, 0, 0.23]} w={0.36} h={0.18} bg={CREAM} fg={BRICK_D} />
         </group>
         {Array.from({length: 8}, (_, i) => { const u = (f * 0.03 + i / 8) % 1;
-          return <Glow key={i} c="#f7e3b0" p={[0.28 + u * 0.3, 1.42 - u * 0.32, 0.08]} s={0.035} />; })}
+          return <Glow key={i} c="#f7e3b0" p={[0.24 + u * 0.18, 1.45 - u * 0.38, 0.08]} s={0.045} />; })}
         <Sack p={[1.8, 0.42, -0.95]} label="GANDUM" />
         <LampHang p={[0.9, 3.05, -0.7]} f={f} />
         <Chef p={[-0.58, 0, -0.18]} />
         <FgCrates />
       </group>;
     case 'loyang': {
-      const cx = -1.05 + (1 - (1 - t) * (1 - t)) * 0.67;
+      const cx = -1.15 + (1 - (1 - t) * (1 - t)) * 0.95;
       return <group>
         <Wall id="wall-oven" draw={wallPaint('#e8cfa8', '#c47a2e', '#7e2818')} />
         <Floor id="floor-bata" draw={floorPaint('#c88a62', '#b87a52', '#7a4a2e', 8)} />
-        <Sign text="OVEN BATA" p={[-0.7, 2.25, -1.78]} w={1.3} h={0.44} bg={BRICK} />
+        <Sign text="OVEN BATA" p={[-0.32, 2.08, -1.78]} w={1.12} h={0.42} bg={BRICK} />
         <Oven p={[1.15, 0, -1.05]} f={f} s={1.05} />
         {/* door-sized tray with dough, pushed toward the oven */}
         <group position={[cx + 0.85, 0.62, -0.15]}>
           <B c="#8a8f9a" p={[0, 0, 0]} s={[1.25, 0.07, 0.8]} />
           <S c={DOUGH} p={[0, 0.22, 0]} s={[0.55, 0.26, 0.36]} />
-          {[-0.5, 0.5].map((x, i) => <Tor key={i} c="#5a5e6a" p={[x, -0.28, 0.28]} s={0.17} />)}
+          {[-0.5, 0.5].map((x, i) => <group key={i} position={[x, -0.28, 0.28]} rotation={[0, 0, -lf * 0.09]}><Tor c="#5a5e6a" p={[0, 0, 0]} s={0.17} /><B c="#3a3e4a" p={[0, 0, 0.02]} s={[0.32, 0.05, 0.04]} /></group>)}
         </group>
         <Sack p={[-1.95, 0.42, -1.0]} s={0.9} />
         <Chef p={[cx, 0, -0.15]} />
@@ -392,44 +448,49 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Wall id="wall-oven" draw={wallPaint('#e8cfa8', '#c47a2e', '#7e2818')} />
         <Floor id="floor-bata" draw={floorPaint('#c88a62', '#b87a52', '#7a4a2e', 8)} />
         <Oven p={[0.7, 0, -1.0]} f={f} s={1.25} />
-        <S c={DOUGH} p={[0.7, 0.78, -0.55]} s={[0.42 + t * 0.1, 0.3, 0.3]} />
+        <S c={DOUGH} p={[0.7, 0.78 + t * 0.1, -0.55 + t * 0.15]} s={[0.42 + t * 0.3, 0.3 + t * 0.22, 0.3]} />
         <Steam p={[0.7, 1.35, -0.45]} f={f} big={0.9} />
         <group position={[-1.75, 0, -0.85]}>
           {[0, 1, 2].map((i) => <C key={i} c="#7a4a22" p={[0, 0.16 + i * 0.24, 0]} s={[0.13, 1.0, 0.13]} r={[0, 0, Math.PI / 2]} />)}
         </group>
-        <Chef p={[-0.42, -0.16, -0.1]} />
+        <Chef p={[-0.42, -0.16 + t * 0.16, -0.1]} />
         <FgCrates />
       </group>;
     case 'sembul': {
-      const g = 0.85 + t * 0.4;
+      const g = 0.78 + t * 0.58;
       return <group>
         <Wall id="wall-toko" draw={wallPaint('#f7e3b0', CRUST, BRICK_D)} />
         <Floor id="floor-toko" draw={floorPaint('#e8c898', '#d8b078', '#a87a48', 8)} />
-        <Sign text="AWAS MENGEMBANG!" p={[-0.15, 2.22, -1.78]} w={1.65} h={0.44} bg={BRICK} r={[0, 0, -0.04]} />
+        <Sign text="AWAS MENGEMBANG!" p={[-0.1, 2.14, -1.78]} w={1.42} h={0.42} bg={BRICK} r={[0, 0, -0.04 + Math.sin(f * 0.15) * 0.03]} />
         <ShelfBread p={[-2.05, 0, -1.3]} />
-        <S c={DOUGH} p={[0.95, 1.05, -0.9]} s={[1.05 * g, 0.95 * g, 0.75]} />
+        <S c={DOUGH} p={[0.95 - t * 0.2, 1.05, -0.9]} s={[1.05 * g, 0.95 * g, 0.75]} />
+        <Crumbs f={f} x={0.1} y={1.6} z={-0.2} />
         <S c="#fbeec4" p={[0.55, 1.45, -0.55]} s={[0.7 * g, 0.6 * g, 0.55]} />
         <S c={DOUGH} p={[1.55, 0.55, -0.45]} s={[0.62 * g, 0.55 * g, 0.5]} />
         {Array.from({length: 6}, (_, i) => <Glow key={i} c="#fff6dd" p={[0.3 + R(i) * 1.3, 1.7 + R(i + 3) * 0.5, -0.3]} s={0.05} />)}
         <Steam p={[0.95, 2.2, -0.6]} f={f} big={1.2} />
-        <Chef p={[-0.68, 0, -0.12]} />
+        <Chef p={[-0.4 - t * 0.4, 0, -0.12]} />
         <FgCrates />
       </group>; }
     case 'trotoar': {
-      const cx = -1.25 + (1 - (1 - t) * (1 - t)) * 2.0;
+      const cx = -1.55 + (1 - (1 - t) * (1 - t)) * 2.6;
       return <group>
         <Sky f={f} />
         <Facade sign="TOKO ROTI" />
         <Floor id="floor-jalan" draw={roadPaint} />
-        <GiantLoaf p={[0.85, 1.0, -1.2]} s={1.05} />
-        <Etalase p={[1.2, 0.06, -0.15]} r={[0, -0.25, 0.1 + Math.sin(f * 0.1) * 0.015]} />
+        <GiantLoaf p={[0.85, 1.0, -1.2]} s={0.98 + t * 0.12} />
+        <Dust f={f} x={cx} z={0.35} />
+        <Etalase p={[1.05 + t * 0.3, 0.06, -0.15]} r={[0, -0.25, 0.1 + Math.sin(f * 0.18) * 0.03]} />
         <Loaf p={[-0.55, 0.22, 0.35]} s={0.85} r={[0, 0.4, 0.2]} />
         <Chef p={[-0.65, 0, -0.55]} />
         <FgCrates />
       </group>; }
-    case 'warga':
+    case 'warga': {
+      const eo = 1 - (1 - t) * (1 - t);
       return <group>
         <Sky f={f} />
+        <Dust f={f} x={-1.55 + eo * 2.6} z={0.05} />
+        <Dust f={f + 9} x={-1.1 + eo * 2.4} z={0.4} />
         <Floor id="floor-jalan" draw={roadPaint} />
         {[[-1.85, '#f7e3b0', BRICK], [-0.15, '#ffe9c8', CRUST_D], [1.65, '#f2dfae', BRICK_D]].map(([x, wall, roof], i) =>
           <group key={i} position={[x as number, 0, -1.75]}>
@@ -441,21 +502,21 @@ export const SetBefore: React.FC<P> = ({f}) => {
           </group>)}
         <TreeWarm p={[2.5, 0, -1.1]} s={0.9} />
         <FgCrates />
-      </group>;
+      </group>; }
     case 'juri':
       return <group>
         <Sky f={f} />
         <Floor id="floor-jalan" draw={roadPaint} />
         <Bunting f={f} y={2.75} />
-        <Sign text="JURI LOMBA" p={[-0.55, 1.98, -1.78]} w={1.35} h={0.44} bg={BRICK} />
+        <Sign text="JURI LOMBA" p={[-0.3, 2.02, -1.78]} w={1.18} h={0.42} bg={BRICK} />
         <C c={WOOD_D} p={[-0.55, 0.95, -1.82]} s={[0.04, 1.9, 0.04]} />
-        <GiantLoaf p={[1.65, 1.05, -1.25]} s={1.05} />
+        <GiantLoaf p={[1.6, 1.02, -1.25]} s={0.98 + t * 0.08} />
         <Steam p={[1.65, 2.25, -0.95]} f={f} big={1.1} />
         {/* judge's ribbon + clipboard */}
         <B c="#f2c230" p={[-0.32, 0.8, 0.02]} s={[0.2, 0.09, 0.04]} r={[0, 0, 0.5]} />
         <Sign text="JURI" p={[0.05, 0.8, 0.08]} w={0.3} h={0.4} bg={CREAM} fg={BRICK_D} r={[0, -0.15, 0.1]} />
         <TreeWarm p={[-2.4, 0, -1.15]} s={0.95} />
-        <Chef p={[0.62, 0, -0.68]} />
+        <Chef p={[0.45, 0, -0.68]} />
         <FgCrates />
       </group>;
     case 'terjepit':
@@ -463,35 +524,42 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sky f={f} />
         <Facade sign="TOKO ROTI" />
         <Floor id="floor-jalan" draw={roadPaint} />
-        <GiantLoaf p={[0.85, 1.12, -1.05]} s={1.18} />
-        <Sign text="TIDAK MUAT!" p={[-0.95, 1.95, -0.9]} w={1.15} h={0.42} bg={CREAM} fg={BRICK_D} r={[0, 0.12, 0.06]} />
+        <GiantLoaf p={[0.88 - t * 0.08, 1.08, -1.05]} s={1.05 + t * 0.14} />
+        <Sign text="TIDAK MUAT!" p={[-0.42, 1.98, -0.9]} w={1.02} h={0.4} bg={CREAM} fg={BRICK_D} r={[0, 0.1, 0.06 + Math.sin(f * 0.12) * 0.02]} />
         {/* cracked door frame */}
         {[-0.62, 0.62].map((x, i) => <B key={i} c={WOOD_D} p={[0.85 + x, 1.05, -0.55]} s={[0.13, 2.15, 0.13]} r={[0, 0, x > 0 ? 0.09 : -0.09]} />)}
         <Steam p={[0.85, 2.4, -0.8]} f={f} big={1.2} />
-        <Chef p={[-0.72, 0, -0.12]} />
+        <Chef p={[-0.45 - t * 0.35, 0, -0.12]} />
         <FgCrates />
       </group>;
     case 'potong': {
-      const saw = Math.sin(f * 0.55) * 0.16;
+      const saw = Math.sin(lf * 0.16) * 0.26; // same phase as sapu rig stroke
       return <group>
         <Sky f={f} />
         <Floor id="floor-jalan" draw={roadPaint} />
-        <GiantLoaf p={[1.35, 1.25, -1.15]} s={1.3} />
+        <GiantLoaf p={[1.3, 1.2, -1.15]} s={1.18} />
         {/* dashed door outline on the loaf */}
         {Array.from({length: 5}, (_, i) => <B key={`l${i}`} c={CREAM} p={[0.28, 0.25 + i * 0.36, -0.12]} s={[0.07, 0.24, 0.05]} />)}
         {Array.from({length: 5}, (_, i) => <B key={`r${i}`} c={CREAM} p={[1.28, 0.25 + i * 0.36, -0.12]} s={[0.07, 0.24, 0.05]} />)}
         {Array.from({length: 3}, (_, i) => <B key={`t${i}`} c={CREAM} p={[0.55 + i * 0.36, 1.92, -0.12]} s={[0.26, 0.07, 0.05]} />)}
-        {/* giant saw sawing */}
-        <group position={[-0.02 + saw, 0.85, 0.08]} rotation={[0, 0, -0.12]}>
+        {/* dark cut gap growing down the door's left edge as he saws */}
+        <B c="#3a2410" p={[0.24, 1.85 - t * 0.85, -0.05]} s={[0.09, 0.15 + t * 1.6, 0.06]} />
+        {/* cut door panel swings open in the last beat (cheer) */}
+        {t > 0.72 && <group position={[1.24, 0.95, -0.02]} rotation={[0, -(t - 0.72) * 2.6, 0]}>
+          <S c={CRUST} p={[-0.45, 0, 0]} s={[0.46, 0.9, 0.13]} />
+          <S c={DOUGH} p={[-0.45, 0, 0.09]} s={[0.36, 0.78, 0.07]} />
+        </group>}
+        {/* giant saw sawing, blade buried in the crust, handle in his grip */}
+        <group position={[-0.08 + saw, 0.74 + Math.abs(Math.sin(lf * 0.16)) * 0.04, 0.08]} rotation={[0, 0, -0.1 + Math.sin(lf * 0.16) * 0.06]}>
           <B c="#c8ccd4" p={[0.42, 0, 0]} s={[1.05, 0.2, 0.04]} />
           {Array.from({length: 9}, (_, i) => <Cone key={i} c="#8a8f9a" p={[0.02 + i * 0.11, -0.14, 0]} s={[0.055, 0.1, 0.04]} r={[Math.PI, 0, 0]} />)}
-          <B c={WOOD_D} p={[-0.22, 0.02, 0]} s={[0.3, 0.3, 0.09]} />
+          <B c={WOOD_D} p={[-0.2, 0.0, 0]} s={[0.24, 0.26, 0.09]} />
         </group>
-        {Array.from({length: 6}, (_, i) => { const u = (f * 0.04 + i / 6) % 1;
-          return <S key={i} c={DOUGH} p={[0.3 + R(i) * 0.25, 1.0 - u * 0.85, 0.15]} s={[0.045, 0.035, 0.03]} />; })}
-        <Sign text="PINTU ROTI" p={[-0.95, 2.15, -1.7]} w={1.2} h={0.44} bg={BRICK} />
+        <Crumbs f={f} x={0.3} y={0.95} z={0.18} n={10} />
+        <S c={DOUGH} p={[0.35, 0.09, 0.3]} s={[0.3 + t * 0.25, 0.1 + t * 0.08, 0.25]} />
+        <Sign text="PINTU ROTI" p={[-0.2, 2.05, -1.7]} w={0.95} h={0.4} bg={BRICK} />
         <TreeWarm p={[-2.45, 0, -1.15]} s={0.9} />
-        <Chef p={[-0.66, 0, -0.12]} />
+        <Chef p={[-0.62, lf < 72 ? -0.02 : bob * 0.5, -0.12]} />
         <FgCrates />
       </group>; }
     case 'masuk': {
@@ -499,17 +567,17 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <Sky f={f} />
         <Floor id="floor-jalan" draw={roadPaint} />
-        <GiantLoaf p={[1.2, 1.3, -1.25]} s={1.35} />
+        <GiantLoaf p={[1.25, 1.22, -1.25]} s={1.22} />
         {/* open bread door: dark doorway + leaning slice door */}
         <B c="#3a2410" p={[0.62, 0.92, -0.42]} s={[0.92, 1.84, 0.1]} />
         <Glow c="#ffd98a" p={[0.62, 1.25, -0.34]} s={0.2 + 0.02 * Math.sin(f * 0.2)} />
-        <group position={[1.32, 0.85, -0.3]} rotation={[0, -0.55, 0.06]}>
+        <group position={[1.32, 0.85, -0.3]} rotation={[0, -0.55 + Math.sin(f * 0.07) * 0.07, 0.06]}>
           <S c={CRUST} p={[0, 0, 0]} s={[0.48, 0.92, 0.14]} />
           <S c={DOUGH} p={[0, 0, 0.1]} s={[0.38, 0.8, 0.08]} />
         </group>
         <B c={WOOD} p={[0.62, 0.09, 0.05]} s={[1.1, 0.18, 0.6]} />
         <Bunting f={f} y={2.95} />
-        <Chef p={[-0.55, 0, -0.68]} />
+        <Chef p={[-0.85, 0, -1.05]} />
         <FgCrates />
       </group>; }
     case 'dalamroti':
@@ -518,15 +586,20 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Floor id="floor-remah" draw={dirtPath('#e8c078', '#c47a2e')} />
         <S c={CRUST} p={[-2.5, 1.5, -1.3]} s={[1.1, 1.9, 0.7]} />
         <S c={CRUST} p={[2.55, 1.5, -1.3]} s={[1.1, 1.9, 0.7]} />
-        <Sign text="DI DALAM ROTI" p={[0, 2.28, -1.78]} w={1.55} h={0.44} bg={BRICK} />
+        <Sign text="DI DALAM ROTI" p={[0, 2.16, -1.78]} w={1.15} h={0.42} bg={BRICK} />
         <Table p={[-0.1, 0, -1.0]} w={2.2} />
-        {[-0.85, -0.1, 0.6].map((x, i) => <group key={i} position={[x, 0.86, -0.55]}>
+        {[-0.85, -0.1, 0.6].map((x, i) => <group key={i} position={[x + Math.sin(f * 0.05 + i * 2.1) * 0.14, 0.86, -0.55]}>
           <C c="#ffffff" p={[0, 0, 0]} s={[0.21, 0.04, 0.21]} />
           <Loaf p={[0, 0.12, 0]} s={0.5} />
         </group>)}
         <Steam p={[-0.1, 1.2, -0.5]} f={f} big={0.9} />
         <LampHang p={[-1.1, 2.95, -0.7]} f={f} /><LampHang p={[1.15, 2.95, -0.7]} f={f + 7} c={CRUST_D} />
-        <Chef p={[0.68, 0, -0.25]} />
+        <Chef p={[0.66, 0, -0.25]} />
+        {/* slices in hands: grandma's rises to her mouth (cicip 44f), baker lifts his high then hands it over */}
+        {(() => { const u2 = (lf % 44) / 44, lift = Math.min(1, u2 / 0.3) * (1 - Math.max(0, (u2 - 0.62) / 0.3));
+          return <Loaf p={[-0.2, 0.82 + lift * 0.2, 0.02]} s={0.34} r={[0, 0.3, lift * 0.4]} />; })()}
+        <Loaf p={lf < 48 ? [0.4, 1.32 + Math.abs(Math.sin(f * 0.1)) * 0.08, -0.05] : [0.32, 0.95, -0.05]} s={0.42} r={[0, -0.3, 0.15]} />
+        <Crumbs f={f} x={0.1} y={1.05} z={0.1} n={5} />
         <FgCrates />
       </group>;
     case 'alun':
@@ -534,7 +607,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sky f={f} />
         <Floor id="floor-rumput" draw={dirtPath('#668434', '#4a6424')} />
         <Bunting f={f} y={3.0} />
-        <Sign text="LOMBA ROTI KAMPUNG" p={[0, 2.22, -1.85]} w={2.0} h={0.46} bg={BRICK} />
+        <Sign text="LOMBA ROTI KAMPUNG" p={[0, 2.18, -1.85]} w={1.72} h={0.44} bg={BRICK} />
+        <Confetti f={f} />
         {/* contest stage + loaves on tables */}
         <B c={WOOD} p={[0, 0.22, -1.35]} s={[4.4, 0.44, 1.1]} />
         {[-1.55, -0.5, 0.55, 1.6].map((x, i) => <group key={i} position={[x, 0.44, -1.3]}>
@@ -557,9 +631,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Facade sign="TOKO ROTI" />
         <Floor id="floor-jalan" draw={roadPaint} />
         <Etalase p={[-1.7, 0, -0.75]} r={[0, 0.3, 0]} />
-        <Sign text="ANTRI DI SINI" p={[-0.05, 1.92, -1.05]} w={1.2} h={0.4} bg={CREAM} fg={BRICK_D} r={[0, -0.1, 0.04]} />
-        <Loaf p={[-0.18, 0.92 + Math.sin(f * 0.12) * 0.02, 0.12]} s={0.78} />
-        <Steam p={[-0.18, 1.25, 0.15]} f={f} big={0.7} />
+        <Sign text="ANTRI DI SINI" p={[-0.08, 2.0, -1.05]} w={1.05} h={0.4} bg={CREAM} fg={BRICK_D} r={[0, -0.08, 0.04]} />
+        {(() => { const u2 = (lf % 58) / 58; return <Loaf p={[-0.38 + u2 * 0.5, 0.98 + Math.sin(u2 * Math.PI) * 0.22, 0.12]} s={0.72} r={[0, u2 * 0.8, 0]} />; })()}
+        <Steam p={[-0.15, 1.3, 0.15]} f={f} big={0.8} />
         <Chef p={[-0.72, 0, -0.22]} />
         <FgCrates />
       </group>;
@@ -568,7 +642,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sky f={f} night />
         <Wall id="wall-pesta" draw={wallPaint('#6a4030', '#8a4a3a', '#3a2418')} />
         <Floor id="floor-pesta" draw={floorPaint('#8a6248', '#75523a', '#4a3220', 8)} />
-        <Sign text="PESTA ROTI" p={[0.15, 2.12, -1.78]} w={1.3} h={0.46} bg={BRICK} />
+        <Sign text="PESTA ROTI" p={[0, 2.08, -1.78]} w={1.15} h={0.44} bg={BRICK} />
         {/* string lights */}
         {[2.95, 2.62].map((y, r) => <group key={r}>
           <B c="#2a1a10" p={[0, y + 0.14, -1.15 - r * 0.35]} s={[5.2, 0.025, 0.025]} />
@@ -580,7 +654,10 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Loaf p={[-0.55, 0.95, -0.85]} s={0.9} /><Loaf p={[0.55, 0.92, -0.9]} s={0.75} r={[0, 0.5, 0]} />
         <Steam p={[0, 1.25, -0.85]} f={f} big={1.0} />
         <LampHang p={[-1.7, 3.0, -0.7]} f={f} /><LampHang p={[1.75, 3.0, -0.7]} f={f + 5} c={CRUST_D} />
-        <Chef p={[-0.5, bob * 0.6, -0.18]} />
+        <Chef p={[-0.5, bob * 0.4, -0.18]} />
+        <Loaf p={lf < 55 ? [-0.5, 1.12 + Math.abs(Math.sin(f * 0.14)) * 0.08, 0.12] : [-0.5, 1.22 + Math.abs(Math.sin(f * 0.1)) * 0.1, 0.12]} s={0.45} />
+        {(() => { const u2 = (lf % 44) / 44, lift = Math.min(1, u2 / 0.3) * (1 - Math.max(0, (u2 - 0.62) / 0.3));
+          return <Loaf p={[0.56, 0.82 + lift * 0.2, -0.15]} s={0.34} r={[0, 0.3, lift * 0.4]} />; })()}
         <FgCrates />
       </group>;
     default:

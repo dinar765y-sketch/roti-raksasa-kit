@@ -106,12 +106,6 @@ const Leaves: React.FC<{f: number; n?: number}> = ({f, n = 7}) => (<group>
   {Array.from({length: n}, (_, i) => { const u = (f * 0.006 + i / n) % 1;
     return <S key={i} c={i % 2 ? SAV : SAND} p={[-2 + ((i * 0.61 + f * 0.008) % 4), 2.6 - u * 2.3, -0.6 + (i % 3) * 0.5]} s={[0.055, 0.03, 0.02]} r={[0, 0, f * 0.08 + i]} />; })}
 </group>);
-/** safari hat with wide khaki brim worn over the head (head centre ~y1.16) */
-const SafariHat: React.FC<{p: V}> = ({p}) => (<group position={p}>
-  <C c="#c9b078" p={[0, 0.16, 0]} s={[0.44, 0.035, 0.44]} />
-  <S c="#d9c088" p={[0, 0.2, 0]} s={[0.26, 0.17, 0.26]} />
-  <C c={SAV_D} p={[0, 0.155, 0]} s={[0.27, 0.07, 0.27]} />
-</group>);
 const Boots: React.FC<{p: V}> = ({p}) => (<group position={p}>
   <B c="#5a3a22" p={[-0.12, 0.06, 0.03]} s={[0.13, 0.12, 0.26]} />
   <B c="#5a3a22" p={[0.12, 0.06, 0.03]} s={[0.13, 0.12, 0.26]} />
@@ -165,8 +159,8 @@ const Bars: React.FC<{z: number; h?: number; gap?: number; c?: string; bottom?: 
 </group>);
 // ---------- animals ----------
 type LionMode = 'side' | 'front' | 'sleep' | 'sit';
-const Lion: React.FC<{p: V; s?: number; mode?: LionMode; f: number; mouth?: number; collar?: boolean; flip?: boolean}> =
-({p, s = 1, mode = 'side', f, mouth = 0, collar = true, flip}) => {
+const Lion: React.FC<{p: V; s?: number; mode?: LionMode; f: number; mouth?: number; collar?: boolean; flip?: boolean; keyOff?: boolean}> =
+({p, s = 1, mode = 'side', f, mouth = 0, collar = true, flip, keyOff}) => {
   const wag = Math.sin(f * 0.14) * 0.35;
   const chew = mouth > 0 ? mouth * (0.75 + Math.abs(Math.sin(f * 0.22)) * 0.45) : 0;
   if (mode === 'front') return (<group position={p} scale={[s, s, s]}>
@@ -181,7 +175,7 @@ const Lion: React.FC<{p: V; s?: number; mode?: LionMode; f: number; mouth?: numb
     <S c="#5a1a1a" p={[0, -0.34 - chew * 0.1, 0.42]} s={[0.24, 0.06 + chew * 0.2, 0.1]} />
     <S c="#e88aa0" p={[0, -0.4 - chew * 0.16, 0.46]} s={[0.15, 0.045 + chew * 0.05, 0.07]} />
     {collar && <><Tor c="#c8432a" p={[0, -0.72, 0.05]} s={0.42} r={[1.25, 0, 0]} />
-      <Key p={[0.18, -1.05, 0.3]} s={1.15} r={[0, 0, Math.sin(f * 0.1) * 0.12]} /></>}
+      {!keyOff && <Key p={[0.18, -1.05, 0.3]} s={1.15} r={[0, 0, Math.sin(f * 0.1) * 0.12]} />}</>}
   </group>);
   const sleep = mode === 'sleep', sit = mode === 'sit';
   const bodyY = sleep ? 0.42 : sit ? 0.58 : 0.66;
@@ -211,20 +205,26 @@ const Lion: React.FC<{p: V; s?: number; mode?: LionMode; f: number; mouth?: numb
     <S c="#5a1a1a" p={[-1.24, headY - 0.32 - chew * 0.08, 0.2]} s={[0.16, 0.04 + chew * 0.13, 0.1]} />
     {chew > 0.15 && <S c="#e88aa0" p={[-1.3, headY - 0.4 - chew * 0.1, 0.22]} s={[0.11, 0.04, 0.06]} />}
     {collar && <><Tor c="#c8432a" p={[-0.66, headY - 0.34, 0.08]} s={0.34} r={[0.35, 0.5, 0]} />
-      <Key p={[-0.78, headY - 0.72, 0.34]} s={0.95} r={[0, 0, Math.sin(f * 0.1) * 0.12]} /></>}
+      {!keyOff && <Key p={[-0.78, headY - 0.72, 0.34]} s={0.95} r={[0, 0, Math.sin(f * 0.1) * 0.12]} />}</>}
   </group>);
 };
 const Elephant: React.FC<{p: V; s?: number; f: number}> = ({p, s = 1, f}) => {
-  const spray = (f % 70) / 70;
+  const spray = (f % 46) / 46;
+  const swing = Math.sin(f * 0.16) * 0.22;
   return (<group position={p} scale={[s, s, s]}>
     <S c="#9aa4b4" p={[0, 1.05, 0]} s={[1.05, 0.82, 0.72]} />
     <S c="#aab4c4" p={[-0.95, 1.25, 0.1]} s={[0.55, 0.58, 0.52]} />
     <S c="#8a94a8" p={[-0.72, 1.3, 0.42]} s={[0.34, 0.48, 0.1]} r={[0, 0.3, Math.sin(f * 0.08) * 0.08]} />
     {/* trunk raised, spraying */}
-    <C c="#9aa4b4" p={[-1.42, 1.15, 0.18]} s={[0.15, 0.85, 0.15]} r={[0, 0, 0.35]} />
-    <C c="#aab4c4" p={[-1.68, 1.62, 0.2]} s={[0.11, 0.7, 0.11]} r={[0, 0, -0.55]} />
-    {Array.from({length: 16}, (_, i) => { const u = (spray + i / 16) % 1;
-      return <Glow key={i} c="#7ad4f4" p={[-1.85 - u * 0.9 + R(i) * 0.25, 1.95 + Math.sin(u * 3.14) * 0.55 - u * u * 0.9, 0.25 + R(i + 4) * 0.2]} s={0.035 + u * 0.045} />; })}
+    <group position={[-1.28, 1.02, 0.18]} rotation={[0, 0, swing]}>
+      <C c="#9aa4b4" p={[-0.14, 0.13, 0]} s={[0.15, 0.85, 0.15]} r={[0, 0, 0.35]} />
+      <C c="#aab4c4" p={[-0.4, 0.6, 0.02]} s={[0.11, 0.7, 0.11]} r={[0, 0, -0.55]} />
+    </group>
+    {/* fat spray arc: trunk tip -> up -> down onto the keeper, big droplets + mist */}
+    {Array.from({length: 30}, (_, i) => { const u = (spray + i / 30) % 1;
+      return <Glow key={i} c={i % 3 ? '#4ac8f4' : '#bff0fa'}
+        p={[-1.82 - u * 1.15 + (R(i) - 0.5) * 0.34, 1.98 + Math.sin(u * 3.14) * 0.62 - u * u * 1.55 + (R(i + 4) - 0.5) * 0.22, 0.3 + (R(i + 8) - 0.5) * 0.4]}
+        s={0.05 + u * 0.075} />; })}
     <Cone c={CREAM} p={[-1.38, 0.92, 0.38]} s={[0.07, 0.5, 0.07]} r={[0, 0, 2.5]} />
     <Glow c="#241726" p={[-1.22, 1.42, 0.55]} s={0.05} />
     {[[-0.62, 0.34], [-0.62, -0.34], [0.66, 0.34], [0.66, -0.34]].map(([x, z], i) =>
@@ -232,7 +232,7 @@ const Elephant: React.FC<{p: V; s?: number; f: number}> = ({p, s = 1, f}) => {
     <C c="#8a94a8" p={[1.08, 1.0, 0]} s={[0.05, 0.8, 0.05]} r={[0, 0, -0.25 + Math.sin(f * 0.12) * 0.15]} />
   </group>);
 };
-const Monkey: React.FC<{p: V; s?: number; f: number}> = ({p, s = 1, f}) => {
+const Monkey: React.FC<{p: V; s?: number; f: number; hideHat?: boolean}> = ({p, s = 1, f, hideHat}) => {
   const bounce = Math.abs(Math.sin(f * 0.28)) * 0.14;
   return (<group position={[p[0], p[1] + bounce, p[2]]} scale={[s, s, s]}>
     <S c="#8a5a34" p={[0, 0.32, 0]} s={[0.34, 0.4, 0.3]} />
@@ -245,11 +245,11 @@ const Monkey: React.FC<{p: V; s?: number; f: number}> = ({p, s = 1, f}) => {
     {/* arms up holding the stolen hat */}
     <C c="#8a5a34" p={[-0.36, 0.72, 0.1]} s={[0.07, 0.55, 0.07]} r={[0, 0, 0.75]} />
     <C c="#8a5a34" p={[0.36, 0.72, 0.1]} s={[0.07, 0.55, 0.07]} r={[0, 0, -0.75]} />
-    <group position={[0, 1.32 + Math.sin(f * 0.28) * 0.05, 0.12]} rotation={[0, 0, Math.sin(f * 0.2) * 0.18]}>
+    {!hideHat && <group position={[0, 1.32 + Math.sin(f * 0.28) * 0.05, 0.12]} rotation={[0, 0, Math.sin(f * 0.2) * 0.18]}>
       <C c="#e85a7a" p={[0, 0, 0]} s={[0.34, 0.04, 0.34]} />
       <S c="#e85a7a" p={[0, 0.06, 0]} s={[0.2, 0.13, 0.2]} />
       <C c="#f2c230" p={[0, 0.02, 0]} s={[0.21, 0.06, 0.21]} />
-    </group>
+    </group>}
     {/* tail curl */}
     <Tor c="#8a5a34" p={[0.42, 0.42, -0.05]} s={0.26} r={[0, 0.4, 0]} />
     <C c="#8a5a34" p={[-0.2, 0.02, 0.15]} s={[0.08, 0.4, 0.08]} r={[0.9, 0, 0.3]} />
@@ -270,7 +270,7 @@ const Sky: React.FC<{f: number; sunset?: boolean}> = ({f, sunset}) => (<group>
 const Floor: React.FC<{id: string; draw: (g: G, w: number, h: number) => void}> = ({id, draw}) =>
   <Tex id={id} p={[0, 0.01, 1.1]} s={[11, 8]} r={[-Math.PI / 2, 0, 0]} draw={draw} />;
 /** lion cage interior shell: sand, rocks, acacia, back bars, dry grass */
-const CageIn: React.FC<{f: number; sign?: string}> = ({f, sign}) => (<group>
+const CageIn: React.FC<{f: number; sign?: string; signX?: number}> = ({f, sign, signX = 0}) => (<group>
   <Sky f={f} />
   <S c={SAV} p={[-3.1, 0.7, -2.9]} s={[1.9, 1.0, 0.7]} />
   <S c={SAV_D} p={[3.2, 0.6, -2.9]} s={[1.8, 0.9, 0.7]} />
@@ -279,13 +279,16 @@ const CageIn: React.FC<{f: number; sign?: string}> = ({f, sign}) => (<group>
   <Acacia p={[-2.35, 0, -1.55]} s={1.05} />
   <Rock p={[2.15, 0, -1.5]} s={1.15} />
   <GrassTufts f={f} />
-  {sign && <Sign text={sign} p={[0.4, 1.84, -2.0]} w={1.25} h={0.46} bg={SAV_D} />}
+  {sign && <Sign text={sign} p={[signX, 1.78, -2.0]} w={1.12} h={0.42} bg={SAV_D} />}
   <Leaves f={f} n={5} />
 </group>);
 const FgSand: React.FC = () => (<group>
-  <Rock p={[-1.85, 0, 0.95]} s={0.55} />
-  <Cone c="#c9b84a" p={[2.25, 0.15, 0.9]} s={[0.16, 0.32, 0.16]} />
-  <Cone c={SAV} p={[-2.25, 0.11, 0.95]} s={[0.13, 0.24, 0.13]} />
+  <Rock p={[-1.7, 0, 0.95]} s={0.6} />
+  <Rock p={[1.85, 0, 1.0]} s={0.5} />
+  {Array.from({length: 12}, (_, i) => <Cone key={i} c={i % 2 ? '#c9b84a' : SAV}
+    p={[-2.4 + i * 0.44 + R(i + 30) * 0.2, 0.045, 0.5 + (i % 3) * 0.18]} s={[0.07, 0.1, 0.07]} />)}
+  {Array.from({length: 8}, (_, i) => <Glow key={'fl' + i} c={['#e85a7a', '#f2c230', '#ffffff'][i % 3]}
+    p={[-2.1 + i * 0.6 + R(i + 50) * 0.3, 0.09, 0.65 + (i % 2) * 0.2]} s={0.04} />)}
 </group>);
 
 export const SetBefore: React.FC<P> = ({f}) => {
@@ -297,7 +300,6 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <CageIn f={f} sign="KANDANG SINGA" />
         <Lion p={[0.82, 0, -1.25]} s={0.95} f={f} mouth={0.35 + t * 0.5} />
-        <SafariHat p={[-0.45, 1.16, -0.2]} />
         <Boots p={[-0.45, 0, -0.25]} />
         <Bucket p={[-1.25, 0, 0.35]} />
         <Bars z={0.95} gap={0.82} bottom={false} />
@@ -314,14 +316,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <CageIn f={f} sign="TERKUNCI!" />
         <Lion p={[1.25, 0, -1.45]} s={0.9} mode="sit" f={f} mouth={0.25} />
-        <SafariHat p={[-0.15, 1.16 + Math.sin(lf * 0.3) * 0.03, -0.2]} />
         <Boots p={[-0.15, 0, -0.25]} />
         <Bucket p={[-1.35, 0, 0.3]} />
         <Bars z={0.8} gap={0.82} bottom={false} />
         <FgSand />
       </group>;
     case 'gerbang': {
-      const cx = -1.25 + ease * 1.8;
+      const cx = t < 0.72 ? -1.28 + (t / 0.72) * 1.63 : 0.35 + (t - 0.72) * 0.36;
       return <group>
         <Sky f={f} />
         <Floor id="floor-paving-zoo" draw={floorPaint('#e8d9a8', '#d9c48a', '#a88a54', 8)} />
@@ -329,7 +330,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c={SAV_D} p={[-1.85, 1.55, -1.7]} s={[0.55, 3.1, 0.55]} />
         <B c={SAV_D} p={[1.85, 1.55, -1.7]} s={[0.55, 3.1, 0.55]} />
         <B c={SAND} p={[0, 2.62, -1.7]} s={[4.3, 0.62, 0.6]} />
-        <Sign text="KEBUN BINATANG" p={[0, 2.62, -1.36]} w={2.5} h={0.56} bg={SAV_D} />
+        <Sign text="KEBUN BINATANG" p={[0, 2.58, -1.36]} w={2.05} h={0.5} bg={SAV_D} />
+        {[-1.85, 1.85].map((x, i) => <group key={i} position={[x, 3.32, -1.6]} rotation={[0, 0, Math.sin(f * 0.18 + i * 2) * 0.22]}>
+          <B c={i ? "#e85a24" : SAV} p={[0.22, 0, 0]} s={[0.46, 0.24, 0.03]} /></group>)}
         <Glow c={MANE} p={[-1.85, 3.05, -1.6]} s={0.28} /><Glow c={MANE} p={[1.85, 3.05, -1.6]} s={0.28} />
         <S c="#f7d98a" p={[-1.85, 3.05, -1.42]} s={[0.17, 0.17, 0.12]} />
         <S c="#f7d98a" p={[1.85, 3.05, -1.42]} s={[0.17, 0.17, 0.12]} />
@@ -343,11 +346,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c="#3a4a54" p={[-0.6, 2.05, 0]} s={[1.35, 0.08, 0.08]} />
         </group>
         <Acacia p={[-2.7, 0, -1.1]} s={0.95} /><Acacia p={[2.75, 0, -1.0]} s={0.85} />
-        <SafariHat p={[cx, 1.16 + bob, -0.15]} />
         <Bucket p={[cx + 0.52, 0.05 + bob, 0.05]} />
         <Key p={[cx - 0.42, 0.62 + bob, 0.15]} s={0.85} r={[0, 0, Math.sin(f * 0.22) * 0.3]} />
         <Leaves f={f} n={6} />
-        <FgSand />
       </group>; }
     case 'gajah':
       return <group>
@@ -355,19 +356,21 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <S c={SAV} p={[-3.1, 0.7, -2.9]} s={[1.9, 1.0, 0.7]} />
         <Floor id="floor-rumput-gajah" draw={groundTex('#7ec83a', '#4a8a2a', '#357a24')} />
         <Bars z={-2.3} h={3.2} gap={0.85} c="#6a7a84" />
-        <Sign text="GAJAH" p={[-0.5, 2.02, -2.0]} w={1.05} h={0.46} bg={SAV_D} />
+        <Sign text="GAJAH" p={[-0.15, 1.86, -2.0]} w={0.95} h={0.42} bg={SAV_D} />
         {/* pond */}
         <C c="#2fb7e8" p={[1.35, 0.06, 0.55]} s={[1.25, 0.1, 0.8]} />
         <C c="#9fe4f4" p={[1.1, 0.12, 0.5]} s={[0.7, 0.05, 0.42]} />
-        <Elephant p={[0.58, 0, -1.2]} s={0.9} f={f} />
+        <Elephant p={[0.92, 0, -1.2]} s={0.92} f={f} />
         {/* hay bales */}
         <C c="#e8c85a" p={[-1.95, 0.34, -0.9]} s={[0.36, 0.68, 0.36]} r={[Math.PI / 2, 0, 0]} />
         <C c="#d9b84a" p={[-1.45, 0.3, -1.25]} s={[0.32, 0.6, 0.32]} r={[Math.PI / 2, 0, 0.4]} />
         <Acacia p={[2.65, 0, -1.6]} s={1.0} />
-        <SafariHat p={[-0.75, 1.16, -0.15]} />
-        <Boots p={[-0.75, 0, -0.2]} />
-        <Bucket p={[-1.45, 0, 0.35]} />
-        <Meat p={[-0.28, 0.8 + Math.sin(f * 0.15) * 0.03, 0.02]} s={0.55} />
+        <Boots p={[t < 0.45 ? -0.7 : -0.97, 0, t < 0.45 ? -0.2 : -0.05]} />
+        <Bucket p={[-1.5, 0, 0.35]} />
+        {t < 0.5 && <Meat p={[-0.22, 0.82 + Math.sin(f * 0.15) * 0.03, 0.02]} s={0.55} />}
+        {t >= 0.45 && <group>{Array.from({length: 14}, (_, i) => { const u = ((f * 0.09 + i / 14) % 1);
+          return <Glow key={i} c="#bff0fa" p={[-0.95 + Math.cos(i * 2.4) * (0.16 + u * 0.3), 1.35 - u * 0.85, 0.12 + Math.sin(i * 2.4) * 0.16]} s={0.045 + u * 0.04} />; })}
+          <C c="#2fb7e8" p={[-0.95, 0.05, 0.25]} s={[0.55, 0.07, 0.4]} /></group>}
         <Leaves f={f} n={5} />
       </group>;
     case 'monyet':
@@ -378,23 +381,30 @@ export const SetBefore: React.FC<P> = ({f}) => {
         {Array.from({length: 9}, (_, i) => <S key={i} c={i % 2 ? SAV_D : '#2f6a3a'}
           p={[-3 + i * 0.75, 2.9 + R(i) * 0.7, -2.4]} s={[0.85, 0.7, 0.55]} />)}
         <Bars z={-2.15} h={3.0} gap={0.8} c="#5a6a74" />
-        <Sign text="MONYET" p={[-1.0, 2.02, -1.9]} w={1.2} h={0.46} bg="#e07a1e" />
+        <Sign text="MONYET" p={[-0.58, 1.88, -1.9]} w={1.0} h={0.42} bg="#e07a1e" />
         {/* climbing frame: poles, branch, ropes, tyre swing */}
         <C c="#6a4a2a" p={[0.15, 0.95, -1.25]} s={[0.09, 1.9, 0.09]} />
         <C c="#6a4a2a" p={[1.75, 0.95, -1.25]} s={[0.09, 1.9, 0.09]} />
         <C c="#7a5a34" p={[0.95, 1.72, -1.25]} s={[0.08, 1.9, 0.08]} r={[0, 0, Math.PI / 2]} />
         <C c="#a8845a" p={[0.45, 1.55, -1.1]} s={[0.03, 1.1, 0.03]} r={[0, 0, Math.sin(f * 0.09) * 0.14]} />
         <Tor c="#3a3a44" p={[0.45 + Math.sin(f * 0.09) * 0.16, 0.92, -1.05]} s={0.3} />
-        <Monkey p={[1.0, 1.74, -1.1]} s={0.9} f={f} />
+        <Monkey hideHat={t > 0.52} s={0.9} f={f}
+          p={t < 0.52 ? [1.0, 1.74, -1.1] : t < 0.75 ? [1.0 + (t - 0.52) * 3.4, 1.74 + Math.sin((t - 0.52) / 0.23 * 3.14) * 0.55, -1.25]
+            : [1.78 + (t - 0.75) * 2.2, 2.35 + (t - 0.75) * 1.6, -1.5]} />
+        {/* stolen hat drops from the fleeing monkey back onto the visitor head */}
+        {t > 0.52 && (() => { const u = Math.min(1, (t - 0.52) / 0.3);
+          return <group position={[1.0 - u * 0.45, 2.95 - u * u * 1.42, -0.75 + u * 0.35]} rotation={[0, 0, (1 - u) * Math.sin(f * 0.3) * 0.5]}>
+            <C c="#e85a7a" p={[0, 0, 0]} s={[0.32, 0.04, 0.32]} />
+            <S c="#e85a7a" p={[0, 0.06, 0]} s={[0.19, 0.13, 0.19]} />
+            <C c="#f2c230" p={[0, 0.02, 0]} s={[0.2, 0.06, 0.2]} /></group>; })()}
         {/* bananas */}
         <group position={[-1.85, 0.55, -0.7]}>
           <B c="#7a4a22" p={[0, -0.3, 0]} s={[0.7, 0.5, 0.55]} />
           {[-0.18, 0, 0.18].map((x, i) => <Cone key={i} c="#f2d06b" p={[x, 0.12, 0.1]} s={[0.09, 0.42, 0.09]} r={[0.4, 0, x * 1.6]} />)}
         </group>
         <Acacia p={[-2.6, 0, -1.3]} s={0.9} dark />
-        <SafariHat p={[-0.7, 1.16, -0.15]} />
-        <Boots p={[-0.7, 0, -0.2]} />
-        <Bucket p={[-1.5, 0, 0.4]} />
+        <Boots p={[t < 0.5 ? -0.95 + t * 1.6 : -0.12, 0, -0.15]} />
+        <Bucket p={[-1.55, 0, 0.4]} />
         <Leaves f={f} n={8} />
       </group>;
     case 'kunciluar': {
@@ -404,7 +414,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Floor id="floor-plaza" draw={floorPaint('#e8d9a8', '#d9c48a', '#a88a54', 8)} />
         <Tex id="floor-pasir-in" p={[0.9, 0.03, -1.35]} s={[4.6, 2.2]} r={[-Math.PI / 2, 0, 0]}
           draw={groundTex('#eed27a', '#c9a84a', '#a8a83a')} />
-        <Sign text="SINGA — AWAS!" p={[0.3, 2.1, -1.55]} w={1.4} h={0.48} bg="#c8432a" />
+        <Sign text="SINGA — AWAS!" p={[0, 1.92, -1.55]} w={1.22} h={0.44} bg="#c8432a" />
         <Rock p={[1.9, 0, -1.6]} s={1.0} />
         <Lion p={[1.75, 0.3, -1.75]} s={0.78} mode="sleep" f={f} />
         <Acacia p={[-2.5, 0, -1.4]} s={0.95} />
@@ -412,21 +422,21 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Bars z={-0.62} h={3.3} gap={0.58} />
         <Key p={[0.5, 1.5 - fall * 1.22, -0.95]} s={1.05} r={[0, 0, fall * 1.2 + Math.sin(f * 0.3) * (1 - fall) * 0.4]} />
         {fall >= 1 && <Glow c="#fff3c8" p={[0.5, 0.32, -0.85]} s={0.09 + Math.sin(f * 0.35) * 0.03} />}
-        <SafariHat p={[-0.8, 1.16, -0.1]} />
         <Boots p={[-0.8, 0, -0.15]} />
         <Bucket p={[-1.55, 0, 0.4]} />
         <FgSand />
       </group>; }
     case 'merangkak': {
-      const cx = -1.15 + ease * 1.2;
+      const cx = t < 0.8 ? -1.08 + (t / 0.8) * 1.36 : 0.28 + (t - 0.8) * 0.5;
       return <group>
         <CageIn f={f} />
         <Rock p={[1.7, 0, -1.5]} s={1.25} />
-        <Lion p={[1.6, 0.42, -1.55]} s={0.88} mode="sleep" f={f} />
-        <Sign text="ssst..." p={[1.3, 1.95, -1.85]} w={0.85} h={0.4} bg={CREAM} fg={SAV_D} r={[0, 0, -0.05]} />
-        <Key p={[0.72, 0.3, -0.5]} s={1.1} r={[0, 0, 1.15]} />
-        <Glow c="#fff3c8" p={[0.72, 0.42, -0.42]} s={0.08 + Math.sin(f * 0.35) * 0.025} />
-        <SafariHat p={[cx + 0.28, 0.8 + bob * 0.5, -0.12]} />
+        {t < 0.58
+          ? <Lion p={[1.6, 0.42, -1.55]} s={0.88} mode="sleep" f={f} />
+          : <Lion p={[1.45, 0.25, -1.45]} s={0.9} mode="sit" f={f} mouth={0.25 + (t - 0.58) * 1.6} />}
+        <Sign text="ssst..." p={[0.72, 1.82, -1.85]} w={0.78} h={0.38} bg={CREAM} fg={SAV_D} r={[0, 0, -0.05]} />
+        <Key p={[0.82, 0.3, -0.42]} s={1.15} r={[0, 0, 1.15]} />
+        <Glow c="#fff3c8" p={[0.82, 0.44, -0.34]} s={0.085 + Math.sin(f * 0.35) * 0.025} />
         <Bucket p={[-1.75, 0, 0.45]} />
         <FgSand />
       </group>; }
@@ -448,7 +458,6 @@ export const SetBefore: React.FC<P> = ({f}) => {
         </group>
         <Key p={[0.42, 0.32, -0.42]} s={1.15} r={[0, 0, 1.1]} />
         <Glow c="#fff3c8" p={[0.42, 0.48, -0.34]} s={0.09 + Math.sin(f * 0.4) * 0.03} />
-        <SafariHat p={[-0.05, 0.98, -0.12]} />
         <Boots p={[-0.25, 0, -0.2]} />
         <Bucket p={[-1.5, 0, 0.4]} />
         <FgSand />
@@ -474,16 +483,16 @@ export const SetBefore: React.FC<P> = ({f}) => {
           </group>
           <Key p={[-0.62, 0.62, -0.5]} s={1.0} r={[0, 0, 0.5]} />
         </group>
-        <Sign text="TERKUNCI DARI LUAR" p={[0, 2.18, -0.72]} w={1.5} h={0.46} bg="#c8432a" />
+        <Sign text="TERKUNCI DARI LUAR" p={[0, 1.98, -0.72]} w={1.32} h={0.42} bg="#c8432a" />
         <FgSand />
       </group>; }
     case 'panjat':
       return <group>
         <CageIn f={f} />
         <Bars z={-0.78} h={3.7} gap={0.58} />
-        <Lion p={[1.3, 0, -1.5]} s={0.92} f={f} mouth={0.55 + Math.sin(f * 0.1) * 0.3} />
-        <Sign text="TOLONG!" p={[0.5, 2.15, -1.7]} w={1.0} h={0.44} bg="#c8432a" r={[0, 0, 0.05]} />
-        <SafariHat p={[-0.35, 1.42 + Math.sin(lf * 0.3) * 0.04, -0.28]} />
+        {[0.42, 0.92, 1.42, 1.92].map((y, i) => <B key={i} c="#2f3e48" p={[-0.38, y, -0.72]} s={[1.15, 0.07, 0.07]} />)}
+        <Lion p={[1.15, 0, -1.45]} s={0.95} f={f} mouth={0.6 + Math.sin(f * 0.1) * 0.35} />
+        <Sign text="TOLONG!" p={[0.15, 1.66, -1.7]} w={0.8} h={0.4} bg="#c8432a" r={[0, 0, 0.05]} />
         <Bucket p={[-1.6, 0, 0.45]} />
         <FgSand />
       </group>;
@@ -492,12 +501,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sky f={f} />
         <Floor id="floor-plaza2" draw={floorPaint('#e8d9a8', '#d9c48a', '#a88a54', 8)} />
         {/* ticket booth */}
-        <group position={[0.85, 0, -1.45]}>
+        <group position={[0.55, 0, -1.45]}>
           <B c="#e07a1e" p={[0, 1.05, 0]} s={[2.0, 2.1, 0.7]} />
           <Cone c={SAV_D} p={[0, 2.5, 0]} s={[1.55, 0.85, 0.95]} r={[0, Math.PI / 4, 0]} />
           <mesh position={[0, 1.45, 0.37]}><planeGeometry args={[1.35, 0.85]} /><meshBasicMaterial color="#bff0fa" toneMapped={false} /></mesh>
           <B c="#7a4a22" p={[0, 0.92, 0.42]} s={[1.7, 0.09, 0.35]} />
-          <Sign text="LOKET TIKET" p={[0, 1.98, 0.42]} w={1.35} h={0.4} bg={SAV_D} />
+          <Sign text="LOKET TIKET" p={[0, 1.95, 0.42]} w={1.18} h={0.38} bg={SAV_D} />
+          <group position={[0.75, 2.95, 0]} rotation={[0, 0, Math.sin(f * 0.2) * 0.25]}><B c="#e85a24" p={[0.2, 0, 0]} s={[0.42, 0.22, 0.03]} /></group>
           <Sign text="Rp25rb" p={[-0.62, 1.45, 0.4]} w={0.62} h={0.4} bg={CREAM} fg="#c8432a" r={[0, 0, -0.06]} />
         </group>
         <Acacia p={[-2.5, 0, -1.3]} s={0.95} />
@@ -514,14 +524,14 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <Tex id="wall-klinik" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#eef7e8', SAV, '#7ab84a')} />
         <Floor id="floor-keramik-klinik" draw={floorPaint('#e8f4e0', '#b8dcb0', '#7ab84a', 9)} />
-        <Sign text="KLINIK HEWAN" p={[0.1, 2.38, -1.82]} w={1.7} h={0.48} bg={SAV_D} />
-        <Tex id="poster-singa" p={[1.55, 1.72, -1.84]} s={[0.95, 1.2]} r={[0, 0, 0.03]} draw={posterSinga} basic />
+        <Sign text="KLINIK HEWAN" p={[0, 2.12, -1.82]} w={1.5} h={0.44} bg={SAV_D} />
+        <Tex id="poster-singa" p={[1.28, 1.6, -1.84]} s={[0.88, 1.1]} r={[0, 0, 0.03]} draw={posterSinga} basic />
         {/* exam table with a small monkey patient */}
-        <group position={[1.15, 0, -0.95]}>
+        <group position={[1.32, 0, -0.95]}>
           <B c="#dfe8ee" p={[0, 0.78, 0]} s={[1.5, 0.1, 0.75]} />
           {[[-0.65, -0.3], [0.65, -0.3], [-0.65, 0.3], [0.65, 0.3]].map(([x, z], i) =>
             <B key={i} c="#8a9aa4" p={[x, 0.38, z]} s={[0.07, 0.76, 0.07]} />)}
-          <Monkey p={[-0.25, 0.83, 0]} s={0.55} f={f + 20} />
+          <Monkey hideHat p={[-0.12 + Math.sin(f * 0.07) * 0.18, 0.83 + Math.abs(Math.sin(f * 0.3)) * 0.09, 0]} s={0.62} f={f + 20} />
           <C c="#e85a7a" p={[0.45, 0.95, 0.15]} s={[0.09, 0.26, 0.09]} />
         </group>
         {/* medicine shelves */}
@@ -532,16 +542,26 @@ export const SetBefore: React.FC<P> = ({f}) => {
             <C c="#5a3616" p={[0, 0.2, 0]} s={[0.11, 0.06, 0.11]} />
           </group>)}
         </group>
+        {/* stethoscope: earpiece on nurse -> tube -> chestpiece pressed to monkey, then raised */}
+        {(() => { const nx = t < 0.3 ? -0.55 + (t / 0.3) * 0.73 : t < 0.62 ? 0.18 : 0.18 - (t - 0.62) * 0.6;
+          const press = t > 0.3 && t < 0.62;
+          const cxp = press ? 1.08 + Math.sin(f * 0.07) * 0.16 : nx + 0.42;
+          const cyp = press ? 1.08 + Math.abs(Math.sin(f * 0.3)) * 0.08 : 0.98;
+          return <group>
+            <C c="#c8432a" p={[nx + 0.12, 1.02, -0.12]} s={[0.03, 0.34, 0.03]} r={[0, 0, 0.5]} />
+            <C c="#3a3a44" p={[(nx + 0.25 + cxp) / 2, (0.92 + cyp) / 2, -0.3]} s={[0.026, Math.hypot(cxp - nx - 0.25, cyp - 0.92), 0.026]}
+              r={[0, 0, Math.atan2(cxp - nx - 0.25, cyp - 0.92)]} />
+            <C c="#dfe8ee" p={[cxp, cyp, -0.45]} s={[0.11, 0.05, 0.11]} r={[Math.PI / 2, 0, 0]} />
+            <Glow c="#f2c230" p={[cxp, cyp, -0.38]} s={0.05} />
+          </group>; })()}
         <LampHang p={[-0.9, 3.15, -0.7]} f={f} />
         <Bucket p={[-1.5, 0, 0.5]} meat={false} />
-        <FgSand />
       </group>;
     case 'singajinak':
       return <group>
         <CageIn f={f} />
-        <Lion p={[1.0, 0, -1.05]} s={0.98} mode="sit" f={f} mouth={0.12} />
-        <Sign text="JINAK?" p={[-0.45, 2.05, -1.9]} w={0.95} h={0.44} bg={CREAM} fg={SAV_D} r={[0, 0, -0.04]} />
-        <SafariHat p={[-0.75, 1.16, -0.15]} />
+        <Lion p={[1.05 - t * 0.45, 0, -1.05]} s={0.98} mode="sit" f={f} mouth={0.12 + t * 0.25} />
+        <Sign text="JINAK?" p={[-0.2, 1.88, -1.9]} w={0.88} h={0.42} bg={CREAM} fg={SAV_D} r={[0, 0, -0.04]} />
         <Boots p={[-0.75, 0, -0.2]} />
         <Bucket p={[-1.55, 0, 0.4]} />
         <FgSand />
@@ -550,15 +570,14 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <CageIn f={f} />
         <Lion p={[0, 1.8, -0.75]} s={1.08} mode="front" f={f} mouth={0.18} />
-        <Sign text="KUNCI CADANGAN" p={[0, 2.5, -1.5]} w={1.75} h={0.46} bg="#c8432a" />
+        <Sign text="KUNCI CADANGAN" p={[0, 2.22, -1.5]} w={1.5} h={0.42} bg="#c8432a" />
         <Glow c="#fff3c8" p={[0.2, 0.82, -0.3]} s={0.09 + Math.sin(f * 0.35) * 0.03} />
         <FgSand />
       </group>;
     case 'berimakan':
       return <group>
         <CageIn f={f} />
-        <Lion p={[0.78, 0, -0.95]} s={0.95} f={f} mouth={0.85} />
-        <SafariHat p={[-0.8, 1.16, -0.15]} />
+        <Lion p={[0.85 - t * 0.3, 0, -0.95]} s={0.95} f={f} mouth={0.85} />
         <Boots p={[-0.8, 0, -0.2]} />
         <Meat p={[-0.22 + Math.sin(f * 0.5) * 0.02, 0.82, -0.3]} s={0.8} />
         <Bucket p={[-1.6, 0, 0.45]} meat={false} />
@@ -574,38 +593,47 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <S c="#f0d2b6" p={[0, 0.02, 0.05]} s={[0.3, 0.11, 0.26]} />
         </group>
         <Meat p={[0.22, 0.66, -0.12]} s={1.15} />
-        <Sign text="OMPONG!" p={[-1.0, 2.32, -1.55]} w={1.1} h={0.44} bg={CREAM} fg="#c8432a" r={[0, 0, -0.05]} />
+        <Sign text="OMPONG!" p={[-0.68, 2.08, -1.55]} w={0.98} h={0.42} bg={CREAM} fg="#c8432a" r={[0, 0, -0.05]} />
         <FgSand />
       </group>;
     case 'lepaskunci': {
-      const u = Math.min(1, Math.max(0, (t - 0.45) / 0.55));
-      const cx = -0.55 + u * 1.25;
-      const doorA = -0.1 - Math.min(1, Math.max(0, (t - 0.35) / 0.4)) * 1.15;
+      // Lion asleep right with collar; keeper takes the key off (key visibly travels to his
+      // hand), crosses to the door left, unlocks (padlock), door SWINGS wide, he steps out.
+      const doorA = -0.08 - Math.min(1, Math.max(0, (t - 0.62) / 0.18)) * 1.5;
+      const kx = t < 0.18 ? 0.92 : t < 0.3 ? 0.92 - (t - 0.18) / 0.12 * 0.3
+        : t < 0.48 ? 0.62 - (t - 0.3) / 0.18 * 1.05 : t < 0.72 ? -0.72 : -0.35 + (t - 0.72) * 1.2;
+      const ky = t < 0.3 ? 0.72 : t < 0.48 ? 0.85 : t < 0.72 ? 1.0 : 0.95;
       return <group>
-        <CageIn f={f} sign="BEBAS!" />
-        <Lion p={[1.85, 0.3, -1.7]} s={0.85} mode="sleep" f={f} collar={false} />
-        {/* door opening to the bright plaza */}
-        <group position={[0.95, 0, -1.4]}>
+        <CageIn f={f} sign="BEBAS!" signX={0} />
+        <Lion p={[1.5, 0.28, -1.35]} s={0.9} mode="sleep" f={f} keyOff={t >= 0.18} />
+        <Rock p={[1.65, 0, -1.5]} s={1.1} />
+        {/* door left, opening to the bright plaza */}
+        <group position={[-1.0, 0, -1.35]}>
           <B c="#3a4a54" p={[0, 1.35, -0.06]} s={[1.25, 2.7, 0.1]} />
           <mesh position={[0, 1.35, 0.01]}><planeGeometry args={[1.05, 2.5]} /><meshBasicMaterial color="#fff3c0" toneMapped={false} /></mesh>
           <group position={[-0.52, 0, 0.08]} rotation={[0, doorA, 0]}>
             {Array.from({length: 4}, (_, i) => <C key={i} c="#2f3e48" p={[0.16 + i * 0.28, 1.3, 0]} s={[0.045, 2.6, 0.045]} />)}
             <B c="#2f3e48" p={[0.52, 2.45, 0]} s={[1.1, 0.1, 0.08]} />
             <B c="#2f3e48" p={[0.52, 0.35, 0]} s={[1.1, 0.1, 0.08]} />
+            {t < 0.62 && <group position={[0.92, 1.02, 0.1]}>
+              <Tor c="#8a8f9a" p={[0, 0.17, 0]} s={0.13} />
+              <B c="#f2c230" p={[0, 0, 0]} s={[0.34, 0.3, 0.14]} />
+              <Glow c="#5a4028" p={[0, 0, 0.08]} s={0.05} />
+            </group>}
           </group>
         </group>
-        <SafariHat p={[cx, 1.16 + (t > 0.45 && t < 0.8 ? bob : 0), -0.15]} />
-        <Key p={[cx + 0.45, 0.95, 0.1]} s={0.95} r={[0, 0, Math.sin(f * 0.2) * 0.25]} />
-        <Bucket p={[-1.6, 0, 0.45]} meat={false} />
+        <Key p={[kx, ky, -0.18]} s={1.25} r={[0, 0, Math.sin(f * 0.22) * 0.3]} />
+        {t >= 0.18 && t < 0.34 && <Glow c="#fff3c8" p={[kx, ky + 0.18, -0.28]} s={0.09} />}
+        <Bucket p={[-1.65, 0, 0.45]} meat={false} />
         <FgSand />
       </group>; }
     case 'suvenir':
       return <group>
         <Tex id="wall-suvenir" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#f7ecd2', SAND, '#a8845a')} />
         <Floor id="floor-papan-suvenir" draw={floorPaint('#c89868', '#b8845a', '#7a5a34', 7)} />
-        <Sign text="TOKO SUVENIR" p={[0.1, 2.42, -1.82]} w={1.8} h={0.48} bg="#e07a1e" />
+        <Sign text="TOKO SUVENIR" p={[0, 2.14, -1.82]} w={1.55} h={0.44} bg="#e07a1e" />
         {/* shelves: lion plush nearly sold out */}
-        <group position={[1.35, 0, -1.55]}>
+        <group position={[1.12, 0, -1.55]}>
           {[0.45, 1.15, 1.85].map((y, i) => <B key={i} c="#7a4a22" p={[0, y, 0]} s={[1.9, 0.07, 0.5]} />)}
           {[-0.92, 0.92].map((x, i) => <B key={i} c="#5a3616" p={[x, 1.15, 0]} s={[0.08, 2.3, 0.5]} />)}
           {Array.from({length: 5}, (_, i) => <group key={i} position={[-0.68 + (i % 3) * 0.62, 0.68 + Math.floor(i / 3) * 0.7, 0.08]}>
@@ -613,7 +641,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
             <S c="#f7d98a" p={[0, 0.1, 0.12]} s={[0.16, 0.16, 0.1]} />
             <S c="#eec27a" p={[0, -0.18, 0.02]} s={[0.2, 0.16, 0.15]} />
           </group>)}
-          <Sign text="HABIS!" p={[0.45, 1.52, 0.3]} w={0.78} h={0.38} bg="#c8432a" r={[0, 0, -0.08]} />
+          <Sign text="HABIS!" p={[0.3, 1.52, 0.3]} w={0.7} h={0.36} bg="#c8432a" r={[0, 0, -0.08]} />
         </group>
         {/* counter + till */}
         <group position={[-1.85, 0, -0.95]}>
@@ -622,7 +650,6 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <Sign text="Rp" p={[0.25, 1.2, 0.24]} w={0.34} h={0.26} bg="#bff0fa" fg={SAV_D} />
         </group>
         <LampHang p={[0.6, 3.15, -0.7]} f={f} c="#e07a1e" />
-        <SafariHat p={[-0.55, 1.16, -0.15]} />
         <Boots p={[-0.55, 0, -0.2]} />
         <Bucket p={[-1.35, 0, 0.5]} meat={false} />
       </group>;
@@ -638,11 +665,10 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c="#ffe9a0" p={[0, 0.11, -0.35]} s={[6.4, 0.025, 0.1]} />
         <Acacia p={[-2.45, 0, -1.35]} s={1.15} dark />
         <Acacia p={[2.6, 0, -1.5]} s={0.95} dark />
-        <group position={[1.02, 0, -1.15]} rotation={[0, 0, -0.04]}>
+        <group position={[0.78, 0, -1.15]} rotation={[0, 0, -0.04]}>
           <C c="#5a4028" p={[0, 0.75, 0]} s={[0.045, 1.5, 0.045]} />
-          <Sign text="SAMPAI|BESOK" p={[0, 1.72, 0.03]} w={1.2} h={0.62} bg={SAND} fg="#5a4028" />
+          <Sign text="SAMPAI|BESOK" p={[0, 1.62, 0.03]} w={1.02} h={0.56} bg={SAND} fg="#5a4028" />
         </group>
-        <SafariHat p={[cx, 1.16 + (t < 0.55 ? bob : 0), -0.15]} />
         <Bucket p={[cx + 0.48, 0.18 + (t < 0.55 ? bob : 0), 0.12]} meat={false} />
         <Key p={[cx - 0.42, 0.62, 0.15]} s={0.85} r={[0, 0, Math.sin(f * 0.18) * 0.25]} />
         <Leaves f={f} n={6} />

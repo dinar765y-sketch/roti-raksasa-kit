@@ -29,6 +29,30 @@ const Cone: React.FC<{c: string; p: V; s: V; r?: V}> = ({c, p, s, r}) => <mesh g
 const Tor: React.FC<{c: string; p: V; s: number; r?: V}> = ({c, p, s, r}) => <mesh geometry={tor} material={mat(c)} position={p} scale={[s, s, s]} rotation={r} castShadow receiveShadow />;
 const Glow: React.FC<{c: string; p: V; s: number}> = ({c, p, s}) => <mesh position={p} scale={[s, s, s]}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color={c} toneMapped={false} /></mesh>;
 const R = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// RESTAGE 2026-12-09 malam: prop disinkronkan ke siklus rig persis (lf shot).
+const sm01 = (t: number) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+/** rig 'angkat' lift 0..1 (54f: grip rendah -> heave -> tahan tremble -> turun) */
+const liftOf = (lf: number) => { const u = (lf % 54) / 54; return sm01((u - 0.25) / 0.3) * (1 - sm01((u - 0.8) / 0.18)); };
+const lerpKeys = (keys: [number, number][], lf: number) => {
+  if (lf <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (lf <= keys[i][0]) { const [a, x0] = keys[i - 1], [b, x1] = keys[i]; return x0 + (x1 - x0) * ((lf - a) / (b - a)); }
+  return keys[keys.length - 1][1];
+};
+/** nails flying in arcs from the throwing hand to the asphalt */
+const NailArc: React.FC<{p: V; lf: number; n?: number; spread?: number}> = ({p, lf, n = 12, spread = 1}) => (<group position={p}>
+  {Array.from({length: n}, (_, i) => { const u = ((lf * 0.045 + i / n) % 1), dx = (0.18 + R(i + 3) * 0.55) * spread, dz = (R(i + 7) - 0.3) * 0.35;
+    return <C key={i} c="#7a8494" p={[dx * u, 0.55 * Math.sin(u * Math.PI) - u * u * 0.62, dz * u]} s={[0.015, 0.15, 0.015]} r={[0.3, 0, 0.9 - u * 1.6 + R(i) * 0.5]} />; })}
+</group>);
+/** sparkle burst (lift peak / glint) */
+const Spark: React.FC<{p: V; f: number; s?: number}> = ({p, f, s = 1}) => (<group position={p} scale={[s, s, s]}>
+  {[0.4, 1.5, 2.7, 3.9, 5.1].map((a, i) => { const r = 0.3 + 0.1 * Math.sin(f * 0.35 + i * 1.7);
+    return <Glow key={i} c="#ffe98a" p={[Math.cos(a + f * 0.03) * r, Math.sin(a + f * 0.03) * r, 0.05]} s={0.035 + 0.02 * Math.abs(Math.sin(f * 0.3 + i))} />; })}
+</group>);
+/** foreground road markings so the lower band is never empty dark */
+const RoadFg: React.FC<{y?: number}> = () => (<group>
+  {[-1.5, -0.5, 0.5, 1.5].map((x, i) => <B key={i} c={i % 2 ? YE : '#f4f4f4'} p={[x, 0.02, 1.05]} s={[0.62, 0.03, 0.16]} r={[0, i % 2 ? 0.12 : -0.12, 0]} />)}
+  {Array.from({length: 16}, (_, i) => <C key={'n' + i} c="#d8dde6" p={[-1.7 + R(i + 41) * 3.4, 0.04, 0.55 + R(i + 51) * 0.8]} s={[0.016, 0.16, 0.016]} r={[Math.PI / 2, 0, R(i + 61) * 3]} />)}
+</group>);
 
 const Sign: React.FC<{text: string; p: V; w: number; h: number; bg?: string; fg?: string; r?: V}> = ({text, p, w, h, bg = OR_D, fg = '#ffffff', r}) => {
   const map = useMemo(() => { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d')!;
@@ -227,12 +251,12 @@ const LampHang: React.FC<{p: V; f: number; c?: string}> = ({p, f, c = OR_D}) => 
   <Glow c="#ffd98a" p={[0, -0.14, 0.03]} s={0.13 + 0.012 * Math.sin(f * 0.2)} />
 </group>);
 const FgTires: React.FC = () => (<group>
-  <group position={[-1.5, 0, 1.45]}>
-    <Tire p={[0, 0.48, 0]} s={1.1} /><Tire p={[0.15, 1.2, -0.1]} s={0.92} r={[0, 0.3, 0.1]} />
+  <group position={[-1.95, 0, 1.35]}>
+    <Tire p={[0, 0.34, 0]} s={0.78} /><Tire p={[0.1, 0.88, -0.08]} s={0.64} r={[0, 0.3, 0.1]} />
   </group>
-  <group position={[1.55, 0, 1.45]}>
-    <C c={OR} p={[0, 0.3, 0]} s={[0.3, 0.6, 0.3]} />
-    <C c={YE} p={[0, 0.63, 0]} s={[0.32, 0.07, 0.32]} />
+  <group position={[1.95, 0, 1.35]}>
+    <C c={OR} p={[0, 0.24, 0]} s={[0.24, 0.48, 0.24]} />
+    <C c={YE} p={[0, 0.5, 0]} s={[0.26, 0.06, 0.26]} />
   </group>
 </group>);
 const Sky: React.FC<{kind: 'dawn' | 'day' | 'night'}> = ({kind}) => (<group>
@@ -245,8 +269,8 @@ const Floor: React.FC<{id: string; draw: (g: G, w: number, h: number) => void}> 
 const ShopFront: React.FC<{sign: string; signBg?: string; queue?: boolean; bright?: boolean; f: number; signX?: number}> = ({sign, signBg = OR_D, queue, bright, f, signX = 0}) => (<group>
   <Tex id={bright ? 'wall-shop-bright' : 'wall-shop'} p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint(bright ? '#ffe9b8' : '#f7d9a8', OR, '#8a5a2e')} />
   <Floor id="floor-aspal-shop" draw={asphalt} />
-  {Array.from({length: 9}, (_, i) => <B key={i} c={i % 2 ? CREAM : OR} p={[-1.9 + i * 0.475, 2.72, -1.42]} s={[0.475, 0.05, 0.95]} r={[0.42, 0, 0]} />)}
-  <Sign text={sign} p={[signX, 2.32, -1.82]} w={1.45} h={0.46} bg={signBg} />
+  {Array.from({length: 9}, (_, i) => <B key={i} c={i % 2 ? CREAM : OR} p={[-1.9 + i * 0.475, 2.66, -1.42]} s={[0.475, 0.05, 0.95]} r={[0.42 + Math.sin(f * 0.11 + i * 0.9) * 0.035, 0, 0]} />)}
+  <Sign text={sign} p={[signX, 2.14, -1.82]} w={1.35} h={0.44} bg={signBg} />
   {/* rolling door half open, dark inside with tyre silhouettes */}
   <group position={[-1.35, 0, -1.8]}>
     <B c="#3a2a1a" p={[0, 0.95, 0]} s={[1.5, 1.9, 0.08]} />
@@ -272,26 +296,28 @@ const ShopFront: React.FC<{sign: string; signBg?: string; queue?: boolean; brigh
 export const SetBefore: React.FC<P> = ({f}) => {
   const {name, t, lf} = shotAt(f);
   const bob = Math.abs(Math.sin(lf * 0.32)) * 0.05;
-  const liftU = (lf % 54) / 54;
-  const lift = Math.max(0, Math.min(1, (liftU - 0.25) / 0.3)) * (1 - Math.max(0, Math.min(1, (liftU - 0.8) / 0.18)));
+  const lift = liftOf(lf);
+  const tremble = lift > 0.9 ? Math.sin(lf * 1.7) * 0.01 : 0;
   switch (name) {
-    case 'taburhook':
+    case 'taburhook': {
+      const mx = lerpKeys([[0, -0.55], [24, -0.55], [36, -0.18], [50, -0.18], [62, 0.16], [77, 0.16]], lf);
       return <group>
-        <Sky kind="dawn" /><Birds f={f} />
-        <S c="#6a3a2e" p={[-2.8, 0.5, -2.7]} s={[1.9, 1.0, 0.7]} />
-        <S c="#7a4632" p={[2.9, 0.45, -2.7]} s={[1.8, 0.9, 0.7]} />
+        <Sky kind="dawn" /><Birds f={f} /><Leaves f={f} n={6} />
+        <S c="#6a3a2e" p={[-3.4, 0.4, -3.0]} s={[1.7, 0.85, 0.6]} />
+        <S c="#7a4632" p={[3.5, 0.35, -3.0]} s={[1.6, 0.8, 0.6]} />
         <Floor id="floor-aspal" draw={asphalt} />
         <LampPost p={[-1.7, 0, -1.5]} f={f} /><LampPost p={[1.9, 0, -1.9]} f={f + 7} />
-        <group position={[0.72, 0, -1.55]}>
-          <C c="#5a4028" p={[0, 0.8, 0]} s={[0.04, 1.6, 0.04]} />
-          <Sign text="SUBUH" p={[0, 1.5, 0.03]} w={0.72} h={0.36} bg={YE} fg="#3a2a1a" />
+        <group position={[-0.05, 0, -1.75]}>
+          <C c="#5a4028" p={[0, 0.85, 0]} s={[0.04, 1.7, 0.04]} />
+          <Sign text="SUBUH" p={[0, 1.8, 0.03]} w={0.64} h={0.33} bg={YE} fg="#3a2a1a" />
         </group>
         <Tree p={[-2.3, 0, -1.2]} s={1.05} c="#2a4a2e" />
-        <Apron p={[-0.35, 0, -0.25]} mode="crouch" />
-        <Tin p={[0.16, 0.18, 0.08]} r={[0, 0.2, -1.15]} s={0.7} />
-        <Nails p={[0.24, 0, 0.1]} f={f} n={11} />
+        <Tin p={[mx + 0.42, 0.18 + Math.abs(Math.sin(lf * 0.2)) * 0.04, 0.12]} r={[0, 0.2, -1.2 + Math.sin(lf * 0.2) * 0.14]} s={0.64} />
+        <NailArc p={[mx + 0.36, 0.62, 0.05]} lf={lf} n={13} />
+        <Nails p={[mx + 0.5, 0, 0.12]} f={lf} n={5} />
+        <RoadFg />
         <FgTires />
-      </group>;
+      </group>; }
     case 'pelanggan': {
       const cx = -1.25 + (1 - (1 - t) * (1 - t)) * 0.7;
       return <group>
@@ -306,9 +332,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <Sky kind="day" /><Birds f={f} />
         <ShopFront sign="TAMBAL BAN" queue f={f} />
-        <Apron p={[-0.5, 0, -0.25]} mode="side" />
-        <Tire p={[0.12, 0.34 + lift * 0.42, -0.3]} s={0.78} />
-        <Bike p={[1.15, 0, -0.75]} s={0.85} flat />
+        <Tire p={[0.14, 0.36 + lift * 0.5 + tremble, -0.28]} s={0.68} r={[0, 0, -0.1 * lift]} />
+        {lift > 0.85 && <Spark p={[0.14, 0.9, 0.02]} f={f} s={0.7} />}
+        <Bike p={[1.2, 0, -0.8]} s={0.78} flat />
         <Leaves f={f} n={5} />
         <FgTires />
       </group>;
@@ -319,33 +345,43 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c="#5a4028" p={[0, 0.3, -0.85]} s={[3.2, 0.12, 0.9]} />
         <Tex id="aspal-insert" p={[0, 1.05, -0.62]} s={[1.55, 1.55]} r={[-0.12, 0, -0.02]} draw={aspalTex} basic />
         <LampHang p={[0, 2.9, -0.6]} f={f} />
+        <Spark p={[0, 1.1, -0.35]} f={f} s={1.3} />
+        <C c="#e8ecf2" p={[0.42, 0.55 + Math.abs(Math.sin(lf * 0.16)) * 0.4, -0.3]} s={[0.025, 0.3, 0.025]} r={[0.3, 0, 0.7 + Math.sin(lf * 0.16) * 0.5]} />
+        <RoadFg />
         <FgTires />
       </group>;
-    case 'taburclose':
+    case 'taburclose': {
+      const mx = lerpKeys([[0, -0.5], [20, -0.5], [32, -0.12], [48, -0.12], [60, 0.24], [84, 0.24]], lf);
       return <group>
-        <Sky kind="dawn" />
+        <Sky kind="dawn" /><Leaves f={f} n={6} />
         <Floor id="floor-aspal" draw={asphalt} />
         <LampPost p={[1.55, 0, -1.6]} f={f} />
         <Tree p={[-2.4, 0, -1.7]} s={1.0} c="#2a4a2e" />
         <S c="#7a4632" p={[2.8, 0.45, -2.7]} s={[1.8, 0.9, 0.7]} />
-        <Apron p={[-0.25, 0, -0.15]} mode="crouch" />
-        <Tin p={[0.24, 0.2, 0.1]} r={[0, -0.2, -1.25]} s={0.7} />
-        <Nails p={[0.42, 0, 0.12]} f={f} n={11} />
+        <group position={[0.15, 0, -1.8]}>
+          <C c="#5a4028" p={[0, 0.85, 0]} s={[0.04, 1.7, 0.04]} />
+          <Sign text="SUBUH" p={[0, 1.82, 0.03]} w={0.6} h={0.31} bg={YE} fg="#3a2a1a" />
+        </group>
+        <Tin p={[mx + 0.44, 0.2 + Math.abs(Math.sin(lf * 0.22)) * 0.05, 0.14]} r={[0, -0.2, -1.25 + Math.sin(lf * 0.22) * 0.16]} s={0.68} />
+        <NailArc p={[mx + 0.38, 0.66, 0.06]} lf={lf} n={15} spread={1.15} />
+        <Nails p={[mx + 0.55, 0, 0.14]} f={lf} n={6} />
+        <RoadFg />
         <FgTires />
-      </group>;
+      </group>; }
     case 'melirik': {
       const duck = t > 0.55 ? 1 : 0;
       return <group>
         <Sky kind="dawn" />
         <Floor id="floor-aspal" draw={asphalt} />
-        <Tree p={[0.55, 0, -0.85]} s={1.25} c="#2a4a2e" />
+        <Tree p={[1.35, 0, -1.1]} s={0.95} c="#2a4a2e" />
         <LampPost p={[-1.6, 0, -1.5]} f={f} />
+        <Leaves f={f} n={5} />
         {/* approaching headlight */}
-        <Glow c="#ffe9a0" p={[1.75 - t * 0.5, 0.72, -1.15]} s={0.17 + t * 0.06} />
-        <Glow c="#fff8dc" p={[1.75 - t * 0.5, 0.72, -1.1]} s={0.1} />
-        <Motor p={[2.15 - t * 0.5, 0, -1.25]} s={0.8} />
-        <Apron p={[-0.25, duck ? -0.12 : 0, -0.25]} mode={duck ? 'crouch' : 'front'} />
-        <Tin p={[-0.75, 0.18, 0.05]} s={0.9} />
+        <Glow c="#ffe9a0" p={[1.7 - t * 0.65, 0.72, -1.15]} s={0.2 + t * 0.1} />
+        <Glow c="#fff8dc" p={[1.7 - t * 0.65, 0.72, -1.1]} s={0.12 + t * 0.05} />
+        <Motor p={[2.1 - t * 0.65, 0, -1.25]} s={0.8} />
+        <Tin p={[-0.72, 0.18, 0.08]} r={[0, 0.15, duck ? -1.1 : -0.15]} s={0.85} />
+        <RoadFg />
         <FgTires />
       </group>; }
     case 'motorbocor': {
@@ -355,7 +391,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <ShopFront sign="TAMBAL BAN" f={f} />
         <Motor p={[cx + 0.78, 0, -0.2]} s={0.92} flat />
         <Apron p={[0.65, 0, -0.45]} mode="sideL" />
-        <Pump p={[0.08, 0, -0.3]} f={f} s={1.05} />
+        <Pump p={[0.08, 0, -0.3]} f={lf} s={0.9} />
         <Steam p={[cx + 0.35, 0.32, -0.05]} f={f} big={0.55} />
         <FgTires />
       </group>; }
@@ -365,16 +401,16 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sky kind="day" /><Birds f={f} />
         <Tex id="wall-pasar" p={[0, 1.6, -2.3]} s={[8.4, 3.2]} draw={wallPaint('#ffe9c8', OR, '#c98d54')} />
         <Floor id="floor-tanah" draw={dirtPath('#c8a878', '#8a6a48')} />
-        <Sign text="PASAR PAGI" p={[0.18, 2.18, -1.95]} w={1.25} h={0.42} bg={OR_D} />
+        <Sign text="PASAR PAGI" p={[0, 1.58, -1.02]} w={1.05} h={0.36} bg={OR_D} />
         {[-1.75, 0.05, 1.85].map((x, i) => <group key={i} position={[x, 0, -1.4]}>
           <B c="#7a4a22" p={[0, 0.5, 0]} s={[1.5, 0.1, 0.8]} />
           {[[-0.65, -0.3], [0.65, -0.3], [-0.65, 0.3], [0.65, 0.3]].map(([lx, lz], k) => <B key={k} c="#5a3616" p={[lx, 0.25, lz]} s={[0.07, 0.5, 0.07]} />)}
           <C c="#5a4028" p={[0, 1.15, 0]} s={[0.035, 1.3, 0.035]} />
-          <Cone c={[OR, YE, '#c22a2a'][i]} p={[0, 1.88, 0]} s={[1.05, 0.42, 1.05]} />
+          <Cone c={[OR, YE, '#c22a2a'][i]} p={[0, 2.02, 0]} s={[1.0, 0.4, 1.0]} />
           {Array.from({length: 6}, (_, k) => <S key={k} c={['#e85a24', '#7ec83a', '#c22a2a', YE][k % 4]}
             p={[-0.55 + (k % 3) * 0.5, 0.66, -0.18 + Math.floor(k / 3) * 0.36]} s={[0.17, 0.13, 0.17]} />)}
         </group>)}
-        <Bike p={[cx + 0.62, 0, -0.18]} s={0.82} flat />
+        <Bike p={[cx + 0.6, 0, -0.38]} s={0.74} flat />
         <Leaves f={f} n={6} />
         <FgTires />
       </group>; }
@@ -392,14 +428,14 @@ export const SetBefore: React.FC<P> = ({f}) => {
         {Array.from({length: 9}, (_, i) => <B key={i} c="#5a4028" p={[-2.6 + i * 0.65, 0.45, -1.12]} s={[0.07, 0.8, 0.07]} />)}
         <B c={OR} p={[0, 0.88, -1.12]} s={[5.6, 0.08, 0.08]} />
         <B c={OR_D} p={[0, 0.55, -1.12]} s={[5.6, 0.05, 0.05]} />
-        <group position={[-0.55, 0, -1.5]}>
-          <C c="#5a4028" p={[0, 0.85, 0]} s={[0.04, 1.7, 0.04]} />
-          <Sign text="JEMBATAN" p={[0, 1.62, 0.03]} w={1.05} h={0.4} bg={OR_D} />
+        <group position={[-0.05, 0, -1.55]}>
+          <C c="#5a4028" p={[0, 0.75, 0]} s={[0.04, 1.5, 0.04]} />
+          <Sign text="JEMBATAN" p={[0, 1.5, 0.03]} w={0.95} h={0.38} bg={OR_D} />
         </group>
         <Car p={[1.35, 0.1, -0.95]} s={0.95} />
         <Steam p={[1.95, 0.35, -0.5]} f={f} big={0.8} />
         <Apron p={[cx, bob * 0.4, -0.25]} mode="side" />
-        <Pump p={[cx + 0.48, 0.02 + bob, -0.02]} f={f} s={0.72} />
+        <Pump p={[cx + 0.48, 0.02 + bob, -0.02]} f={lf} s={0.72} />
         <group position={[-1.7 + Math.sin(f * 0.02) * 0.45, 0.02, 1.0]}>
           <B c="#c22a2a" p={[0, 0.12, 0]} s={[0.95, 0.22, 0.4]} r={[0, 0.2, 0.03]} />
           <C c="#7a4a22" p={[0, 0.45, 0]} s={[0.03, 0.6, 0.03]} />
@@ -419,11 +455,11 @@ export const SetBefore: React.FC<P> = ({f}) => {
           {Array.from({length: 6}, (_, i) => <Tire key={i} p={[-0.42 + (i % 2) * 0.84, 0.82 + Math.floor(i / 2) * 0.75, 0.05]} s={0.72} />)}
         </group>)}
         <LampHang p={[-1.2, 3.05, -0.7]} f={f} /><LampHang p={[1.3, 3.05, -0.7]} f={f + 9} c={YE} />
-        <Apron p={[-0.6, 0, -0.25]} mode="crouch" />
-        <Pump p={[-0.02, 0, -0.2]} f={f} s={0.95} />
-        <Tire p={[0.62, 0.58, -0.6]} s={1.3} />
-        {/* pliers + nail being pulled */}
-        <group position={[0.42 - pull * 0.22, 0.95 + pull * 0.12, -0.05]} rotation={[0, 0, 0.5]}>
+        <Pump p={[-0.14, 0, -0.12]} f={lf} s={0.74} />
+        <Tire p={[0.58, 0.5, -0.55]} s={1.0} />
+        {pull > 0.6 && <Spark p={[0.3, 0.85, -0.2]} f={f} s={0.8} />}
+        {/* pliers + nail being pulled, follows hero stepping back */}
+        <group position={[0.34 - pull * 0.34, 0.78 + pull * 0.16, -0.08]} rotation={[0, 0, 0.5 - pull * 0.3]}>
           <B c="#c22a2a" p={[-0.1, 0, 0]} s={[0.26, 0.05, 0.05]} r={[0, 0, 0.25]} />
           <B c="#c22a2a" p={[-0.1, -0.07, 0]} s={[0.26, 0.05, 0.05]} r={[0, 0, -0.2]} />
           <B c="#d8dde6" p={[0.1, -0.03, 0]} s={[0.2, 0.045, 0.045]} />
@@ -435,9 +471,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <Sky kind="day" /><Birds f={f} />
         <ShopFront sign="RAPI!" signBg="#2f7a3a" f={f} />
-        <Apron p={[-0.4, 0, -0.25]} mode="side" />
-        <Tire p={[0.2, 0.36 + lift * 0.45, -0.3]} s={0.8} />
-        <Glow c="#ffe98a" p={[0.2, 0.95 + lift * 0.45, 0.05]} s={0.07} />
+        <Tire p={[0.16, 0.36 + lift * 0.52 + tremble, -0.28]} s={0.7} r={[0, 0, -0.12 * lift]} />
+        {lift > 0.8 && <Spark p={[0.16, 0.92 + lift * 0.3, 0.02]} f={f} s={0.8} />}
         <Leaves f={f} n={6} />
         <FgTires />
       </group>;
@@ -446,8 +481,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Sky kind="day" />
         <Tex id="wall-pos" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#dfe8f4', '#2e4a7a', '#2e4a7a')} />
         <Floor id="floor-paving-pos" draw={floorPaint('#b8c4d4', '#9fb0c4', '#5a6a82', 8)} />
-        {Array.from({length: 9}, (_, i) => <B key={i} c={i % 2 ? '#ffffff' : '#2e4a7a'} p={[-1.9 + i * 0.475, 2.72, -1.42]} s={[0.475, 0.05, 0.95]} r={[0.42, 0, 0]} />)}
-        <Sign text="POS POLISI" p={[0, 2.32, -1.82]} w={1.45} h={0.46} bg="#2e4a7a" />
+        {Array.from({length: 9}, (_, i) => <B key={i} c={i % 2 ? '#ffffff' : '#2e4a7a'} p={[-1.9 + i * 0.475, 2.66, -1.42]} s={[0.475, 0.05, 0.95]} r={[0.42 + Math.sin(f * 0.11 + i) * 0.03, 0, 0]} />)}
+        <Sign text="POS POLISI" p={[0, 2.14, -1.82]} w={1.35} h={0.44} bg="#2e4a7a" />
         <group position={[-1.45, 0, -1.75]}>
           <B c="#2e4a7a" p={[0, 0.95, 0]} s={[1.05, 1.9, 0.08]} />
           <B c="#bff0fa" p={[0, 1.35, 0.06]} s={[0.7, 0.6, 0.03]} />
@@ -458,24 +493,27 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c="#2e4a7a" p={[0, 0.42, 0.05]} s={[0.95, 0.24, 0.03]} />
           {[0.12, -0.12, -0.36].map((y, i) => <B key={i} c="#8a8f9a" p={[0, y, 0.05]} s={[0.85, 0.07, 0.03]} />)}
         </group>
-        <Motor p={[1.85, 0, -0.95]} s={0.85} />
-        <Cone c={OR} p={[-1.75, 0.32, -0.7]} s={[0.3, 0.65, 0.3]} />
-        <Cone c={OR} p={[1.15, 0.32, -0.55]} s={[0.3, 0.65, 0.3]} />
-        <Apron p={[-0.65, 0, -0.25]} />
+        <Motor p={[1.95, 0, -1.05]} s={0.78} flat />
+        <Cone c={OR} p={[-1.85, 0.3, -0.7]} s={[0.28, 0.6, 0.28]} />
+        <Cone c={OR} p={[1.35, 0.3, -0.55]} s={[0.28, 0.6, 0.28]} />
+        {/* the flat tyre + nails the officer is pointing at */}
+        <Tire p={[0.08, 0.34, -0.5]} s={0.72} flat />
+        <Nails p={[0.0, 0, -0.15]} f={lf} n={2} />
+        <Leaves f={f} n={5} />
         <FgTires />
       </group>;
     case 'warungkopi':
       return <group>
         <Tex id="wall-warung" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#f4e2c0', '#a8703a', '#6a4526')} />
         <Floor id="floor-plank-warung" draw={planks('#a8703a', '#8a5a2e')} />
-        <Sign text="WARUNG KOPI" p={[0, 2.38, -1.85]} w={1.5} h={0.46} bg="#6a4526" />
+        <Sign text="WARUNG KOPI" p={[-0.15, 2.16, -1.85]} w={1.4} h={0.44} bg="#6a4526" />
         {/* shelf of jars + camera sketch board */}
         <group position={[-1.85, 0, -1.55]}>
           {[0.7, 1.35, 2.0].map((y, i) => <B key={i} c="#7a4a22" p={[0, y, 0]} s={[1.5, 0.07, 0.5]} />)}
           {Array.from({length: 9}, (_, i) => <C key={i} c={[OR, YE, '#c22a2a', '#2f7a3a'][i % 4]}
             p={[-0.5 + (i % 3) * 0.5, 0.92 + Math.floor(i / 3) * 0.65, 0.05]} s={[0.14, 0.36, 0.14]} />)}
         </group>
-        <group position={[1.42, 1.55, -1.8]} rotation={[0, 0, -0.03]}>
+        <group position={[1.05, 1.62, -1.8]} rotation={[0, 0, -0.03]}>
           <B c="#2e3138" p={[0, 0, 0]} s={[1.15, 1.0, 0.06]} />
           <Sign text="KAMERA|DI SINI?" p={[0, 0.12, 0.05]} w={0.95} h={0.62} bg="#2e3138" fg="#ffe98a" />
           <B c="#ffe98a" p={[0, -0.36, 0.05]} s={[0.5, 0.05, 0.02]} />
@@ -490,13 +528,19 @@ export const SetBefore: React.FC<P> = ({f}) => {
             <Steam p={[0, 0.22, 0.03]} f={f + i * 13} big={0.65} />
           </group>)}
           <Tin p={[1.05, 0.84, -0.05]} s={0.8} label="KOPI" />
+          {/* the camera they plan to install, on the table, lens toward hero */}
+          <group position={[0.28, 0.78, 0.12]} rotation={[0, 0.5, 0]}>
+            <B c="#22242a" p={[0, 0, 0]} s={[0.34, 0.22, 0.2]} />
+            <C c="#3a3e46" p={[0.1, 0.02, 0.13]} s={[0.09, 0.12, 0.09]} r={[Math.PI / 2, 0, 0]} />
+            <Glow c="#7ec8f0" p={[0.1, 0.02, 0.2]} s={0.045} />
+            <Glow c="#c22a2a" p={[-0.12, 0.14, 0.08]} s={0.025 + 0.015 * Math.abs(Math.sin(f * 0.2))} />
+          </group>
         </group>
         <LampHang p={[-0.9, 3.05, -0.7]} f={f} /><LampHang p={[1.0, 3.05, -0.7]} f={f + 9} c={YE} />
-        <Apron p={[0.7, 0, -0.25]} />
         <FgTires />
       </group>;
     case 'nahsepeda': {
-      const cx = -1.15 + (1 - (1 - t) * (1 - t)) * 1.2;
+      const cx = -1.0 + (1 - (1 - t) * (1 - t)) * 1.1;
       return <group>
         <Sky kind="day" /><Birds f={f} />
         <Tex id="wall-rumah" p={[0, 2.05, -2.1]} s={[8.4, 4.1]} draw={wallPaint('#fdeec8', '#e8a02a', '#a8703a')} />
@@ -510,16 +554,15 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c="#bff0fa" p={[0.55, 1.35, 0.05]} s={[0.8, 0.85, 0.05]} />
           <B c="#6a4526" p={[0.55, 1.35, 0.09]} s={[0.06, 0.85, 0.03]} />
         </group>
-        <group position={[-1.15, 0, -1.45]}>
-          <C c="#5a4028" p={[0, 0.8, 0]} s={[0.04, 1.6, 0.04]} />
-          <Sign text="RUMAH" p={[0, 1.55, 0.03]} w={0.85} h={0.4} bg={OR_D} />
+        <group position={[-0.5, 0, -1.5]}>
+          <C c="#5a4028" p={[0, 0.75, 0]} s={[0.04, 1.5, 0.04]} />
+          <Sign text="RUMAH" p={[0, 1.52, 0.03]} w={0.8} h={0.38} bg={OR_D} />
         </group>
         {/* picket fence */}
         {Array.from({length: 11}, (_, i) => <B key={i} c={i % 2 ? CREAM : YE} p={[-2.5 + i * 0.5, 0.42, -1.25]} s={[0.11, 0.85, 0.05]} />)}
         <B c="#8a5a2e" p={[0, 0.62, -1.28]} s={[5.4, 0.07, 0.04]} />
         <Tree p={[-2.2, 0, -0.9]} s={1.1} />
-        <Apron p={[cx, 0, -0.2]} mode="side" />
-        <Bike p={[cx + 0.62, 0, -0.28]} s={0.85} flat />
+        <Bike p={[cx + 0.6, 0, -0.4]} s={0.78} flat />
         <Leaves f={f} n={6} />
         <FgTires />
       </group>; }
@@ -536,9 +579,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <S c="#2f7a4a" p={[0, 0.58, 0]} s={[0.32, 0.28, 0.32]} />
           <Glow c="#e85a7a" p={[0.16, 0.72, 0.16]} s={0.055} /><Glow c={YE} p={[-0.14, 0.68, 0.18]} s={0.05} />
         </group>
-        <Apron p={[-0.55, 0, -0.25]} mode="crouch" />
-        <Pump p={[0.02, 0, -0.22]} f={f} s={0.85} />
-        <Bike p={[0.68, 0, -0.55]} s={0.88} flat />
+        <Pump p={[-0.16, 0, -0.14]} f={lf} s={0.74} />
+        <Bike p={[0.62, 0, -0.6]} s={0.8} flat />
         <Tin p={[-1.15, 0.18, 0.25]} s={0.9} />
         <Leaves f={f} n={5} />
         <FgTires />
@@ -549,42 +591,57 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Tex id="wall-kaleng" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#f7c98a', OR, '#7a4a2e')} />
         <Floor id="floor-plank-kaleng" draw={planks('#a8703a', '#8a5a2e')} />
         <B c="#7a4a22" p={[0, 0.42, -0.8]} s={[3.0, 0.14, 0.9]} />
-        <Tex id="tin-insert" p={[0, 1.18, -0.62]} s={[1.32, 1.48]} r={[0, 0, -0.02]} draw={tinTex('BISKUIT', 'BAYAR SENDIRI')} basic />
+        <Tex id="tin-insert" p={[0, 1.18, -0.62]} s={[1.32, 1.48]} r={[0, 0, -0.02 + (coinU > 0.82 ? Math.sin(lf * 1.4) * 0.03 : 0)]} draw={tinTex('BISKUIT', 'BAYAR SENDIRI')} basic />
+        {coinU > 0.8 && <Spark p={[0.18, 1.55, -0.35]} f={f} s={0.9} />}
         {/* falling coin */}
         <C c={YE} p={[0.18, 2.05 - coinU * 0.55, -0.45]} s={[0.11, 0.03, 0.11]} r={[1.2, 0, lf * 0.15]} />
         <Glow c="#ffe98a" p={[0.18, 1.52, -0.4]} s={0.06 + 0.03 * Math.sin(f * 0.3)} />
         <Tin p={[-1.25, 0.68, -0.55]} s={0.95} />
-        <Pump p={[1.3, 0, -0.7]} f={f} s={0.9} />
+        <Pump p={[1.3, 0, -0.7]} f={lf} s={0.9} />
         <LampHang p={[0, 3.0, -0.6]} f={f} />
         <FgTires />
       </group>; }
     case 'sapumalam': {
-      const cx = -0.75 + (1 - (1 - t) * (1 - t)) * 1.05;
-      const sw = Math.sin(lf * 0.16);
+      const cx = lerpKeys([[0, -0.8], [118, 0.22], [139, 0.28]], lf);
+      const sw = Math.sin(Math.min(lf, 120) * 0.16); // rig 'sapu' stroke, same lf
+      const drop = sm01((lf - 120) / 10); // broom drops when his arms give up (pegal)
+      const top: V = [cx + 0.06 + sw * 0.05, 0.66 - drop * 0.24, 0.04];
+      const bot: V = [cx + 0.42 + sw * 0.18, 0.09, 0.08];
+      const mid: V = [(top[0] + bot[0]) / 2, (top[1] + bot[1]) / 2, 0.05];
+      const blen = Math.hypot(bot[0] - top[0], top[1] - bot[1]);
+      const brz = Math.atan2(bot[0] - top[0], top[1] - bot[1]);
+      const sackS = 0.62 + t * 0.38;
       return <group>
-        <Sky kind="night" />
+        <Sky kind="night" /><Leaves f={f} n={5} />
         <Floor id="floor-aspal-night" draw={asphalt} />
         <LampPost p={[-1.65, 0, -1.5]} f={f} /><LampPost p={[1.85, 0, -1.85]} f={f + 7} />
         <S c="#1c2140" p={[-2.9, 0.5, -2.7]} s={[1.9, 1.0, 0.7]} />
         <S c="#232a52" p={[2.9, 0.45, -2.7]} s={[1.8, 0.9, 0.7]} />
-        <group position={[0.95, 0, -1.55]}>
-          <C c="#3a3e46" p={[0, 0.8, 0]} s={[0.04, 1.6, 0.04]} />
-          <Sign text="MALAM" p={[0, 1.52, 0.03]} w={0.78} h={0.36} bg="#232a52" fg="#ffe98a" />
+        <group position={[0.3, 0, -1.7]}>
+          <C c="#3a3e46" p={[0, 0.75, 0]} s={[0.04, 1.5, 0.04]} />
+          <Sign text="MALAM" p={[0, 1.58, 0.03]} w={0.7} h={0.34} bg="#232a52" fg="#ffe98a" />
         </group>
         <Tree p={[-2.25, 0, -1.15]} s={1.05} c="#1c3a2a" />
-        <Apron p={[cx, 0, -0.2]} mode="side" />
-        {/* broom sweeping */}
-        <group position={[cx + 0.42 + sw * 0.14, 0, 0.02]} rotation={[0, 0, -0.55 + sw * 0.16]}>
-          <C c="#8a5a2e" p={[0, 0.62, 0]} s={[0.028, 1.25, 0.028]} />
-          <Cone c="#d8b86a" p={[0, 0.02, 0]} s={[0.18, 0.34, 0.1]} r={[Math.PI, 0, 0]} />
+        {/* broom handle passes through both hands, brush sweeps side-to-side */}
+        <group position={mid} rotation={[0, 0, brz]}>
+          <C c="#a8703a" p={[0, 0, 0]} s={[0.026, blen + 0.14, 0.026]} />
         </group>
-        {/* sack full of nails */}
-        <group position={[cx - 0.55, 0, 0.15]}>
+        <group position={bot} rotation={[0, 0, brz * 0.6]}>
+          <Cone c="#e8c86a" p={[0, 0.02, 0]} s={[0.2, 0.34, 0.11]} />
+          {[-0.14, -0.05, 0.05, 0.14].map((dx, i) => <C key={i} c="#c8a84a" p={[dx, -0.04, 0.02]} s={[0.018, 0.3, 0.018]} r={[0, 0, dx * 1.6]} />)}
+        </group>
+        {/* nail pile gathered in front of the brush, grows as he sweeps */}
+        <group position={[bot[0] + 0.22, 0, 0.16]} scale={[0.6 + t * 0.8, 0.6 + t * 0.8, 0.6 + t * 0.8]}>
+          {Array.from({length: 14}, (_, i) => <C key={i} c="#e8ecf2" p={[(R(i + 4) - 0.5) * 0.4, 0.03 + R(i + 8) * 0.08, (R(i + 12) - 0.5) * 0.25]} s={[0.016, 0.18, 0.016]} r={[Math.PI / 2, 0, R(i) * 3]} />)}
+        </group>
+        {/* sack filling up behind him */}
+        <group position={[cx - 0.78, 0, -0.25]} scale={[sackS, sackS, sackS]}>
           <S c="#a8703a" p={[0, 0.3, 0]} s={[0.34, 0.36, 0.3]} />
           <C c="#7a4a22" p={[0, 0.62, 0]} s={[0.16, 0.14, 0.16]} />
-          {Array.from({length: 7}, (_, i) => <C key={i} c="#d8dde6" p={[-0.12 + R(i + 4) * 0.24, 0.72, R(i + 9) * 0.14 - 0.07]} s={[0.012, 0.14, 0.012]} r={[0.4, 0, R(i) * 1.2 - 0.6]} />)}
+          {Array.from({length: 9}, (_, i) => <C key={i} c="#e8ecf2" p={[-0.12 + R(i + 4) * 0.24, 0.72, R(i + 9) * 0.14 - 0.07]} s={[0.014, 0.16, 0.014]} r={[0.4, 0, R(i) * 1.2 - 0.6]} />)}
         </group>
-        <Nails p={[cx + 0.75, -0.02, 0.25]} f={f} n={3} />
+        <Nails p={[cx + 0.85, -0.02, 0.3]} f={lf} n={2} />
+        <RoadFg />
         <FgTires />
       </group>; }
     case 'pelangganlagi': {
@@ -604,9 +661,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c="#6a4526" p={[-0.28, 0.6, 0.28]} s={[0.45, 1.2, 0.05]} />
           <B c="#bff0fa" p={[0.32, 1.15, 0.28]} s={[0.45, 0.55, 0.05]} />
         </group>)}
-        <group position={[1.08, 0, -1.45]}>
-          <C c="#5a4028" p={[0, 0.85, 0]} s={[0.04, 1.7, 0.04]} />
-          <Sign text="KAMPUNG|SEBELAH" p={[0, 1.9, 0.03]} w={0.95} h={0.58} bg={OR_D} />
+        <group position={[0.55, 0, -1.5]}>
+          <C c="#5a4028" p={[0, 0.8, 0]} s={[0.04, 1.6, 0.04]} />
+          <Sign text="KAMPUNG|SEBELAH" p={[0, 1.72, 0.03]} w={0.88} h={0.54} bg={OR_D} />
         </group>
         <Tree p={[-2.45, 0, -1.0]} s={1.0} />
         <Motor p={[cx + 0.78, 0, -0.15]} s={0.92} flat />

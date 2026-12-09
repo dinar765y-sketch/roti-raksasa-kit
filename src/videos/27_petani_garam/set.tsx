@@ -32,6 +32,16 @@ const Cone: React.FC<{c: string; p: V; s: V; r?: V}> = ({c, p, s, r}) => <mesh g
 const Tor: React.FC<{c: string; p: V; s: number; r?: V}> = ({c, p, s, r}) => <mesh geometry={tor} material={mat(c)} position={p} scale={[s, s, s]} rotation={r} castShadow receiveShadow />;
 const Glow: React.FC<{c: string; p: V; s: number}> = ({c, p, s}) => <mesh position={p} scale={[s, s, s]}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color={c} toneMapped={false} /></mesh>;
 const R = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+/** x position along a stage pathAt path, keys as [tFraction, x] — props track the character exactly */
+const px = (keys: [number, number][], t: number) => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) {
+    const [a, x0] = keys[i - 1], [b, x1] = keys[i], u = (t - a) / (b - a);
+    const ux = i === keys.length - 1 ? 1 - (1 - u) * (1 - u) : i === 1 && keys.length > 2 ? u * u : u;
+    return x0 + (x1 - x0) * ux; }
+  return keys[keys.length - 1][1];
+};
+const cl01 = (x: number) => Math.min(1, Math.max(0, x));
 
 const Sign: React.FC<{text: string; p: V; w: number; h: number; bg?: string; fg?: string; r?: V}> = ({text, p, w, h, bg = SLATE, fg = '#ffffff', r}) => {
   const map = useMemo(() => { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d')!;
@@ -169,9 +179,7 @@ const aerialTex = (g: G, w: number, h: number) => {
     g.fillStyle = white ? 'rgba(120,140,160,.35)' : 'rgba(90,120,150,.4)';
     for (let i = 0; i < 5; i++) g.fillRect(x * tw + 14 + R(x * 9 + y * 4 + i) * (tw - 60), y * th + 14 + R(i + x) * (th - 30), 34, 6);
   }
-  g.textAlign = 'center'; g.font = `bold ${h * 0.07}px Georgia,serif`;
-  g.fillStyle = '#2a4258'; g.fillText('PUTIH', w * 0.5, h * 0.42);
-  g.fillStyle = '#ffffff'; g.fillText('COKELAT', w * 0.18, h * 0.2); g.fillText('COKELAT', w * 0.82, h * 0.82);
+  // no painted labels here: PUTIH/COKELAT are 3D signs kept inside the frame
 };
 // ---------- shared props ----------
 const Rain: React.FC<{f: number; n?: number}> = ({f, n = 26}) => (<group>
@@ -180,7 +188,7 @@ const Rain: React.FC<{f: number; n?: number}> = ({f, n = 26}) => (<group>
 </group>);
 const Sparkles: React.FC<{f: number; p: V; n?: number; spread?: number}> = ({f, p, n = 10, spread = 1.6}) => (<group position={p}>
   {Array.from({length: n}, (_, i) => { const tw = 0.5 + 0.5 * Math.sin(f * 0.22 + i * 1.7);
-    return <Glow key={i} c="#ffffff" p={[(R(i + 3) - 0.5) * spread, R(i + 7) * 0.5, (R(i + 11) - 0.5) * 0.7]} s={0.018 + tw * 0.035} />; })}
+    return <Glow key={i} c="#ffffff" p={[(R(i + 3) - 0.5) * spread, R(i + 7) * 0.5, (R(i + 11) - 0.5) * 0.7]} s={0.011 + tw * 0.02} />; })}
 </group>);
 const Steam: React.FC<{p: V; f: number; big?: number}> = ({p, f, big = 1}) => (<group position={p}>
   {Array.from({length: 5}, (_, i) => { const u = ((f * 0.014 + i / 5) % 1);
@@ -221,7 +229,7 @@ const Bucket: React.FC<{p: V; r?: V; s?: number}> = ({p, r, s = 1}) => (<group p
   <C c="#7ac2e8" p={[0, 0.37, 0]} s={[0.18, 0.03, 0.18]} />
   <Tor c={GREY_D} p={[0, 0.42, 0]} s={0.19} r={[0, 0, 0]} />
 </group>);
-const Chicken: React.FC<{p: V; f: number}> = ({p, f}) => (<group position={[p[0], p[1] + Math.abs(Math.sin(f * 0.3)) * 0.03, p[2]]}>
+const Chicken: React.FC<{p: V; f: number}> = ({p, f}) => (<group position={[p[0], p[1] + Math.abs(Math.sin(f * 0.34)) * 0.07, p[2]]}>
   <S c="#ffffff" p={[0, 0.18, 0]} s={[0.16, 0.14, 0.13]} />
   <S c="#ffffff" p={[0.15, 0.3, 0]} s={[0.09, 0.09, 0.08]} />
   <Cone c="#e8a02a" p={[0.26, 0.29, 0]} s={[0.05, 0.1, 0.05]} r={[0, 0, -Math.PI / 2]} />
@@ -234,8 +242,9 @@ const LampHang: React.FC<{p: V; f: number; c?: string}> = ({p, f, c = SLATE}) =>
   <Glow c="#ffd98a" p={[0, -0.14, 0.03]} s={0.13 + 0.012 * Math.sin(f * 0.2)} />
 </group>);
 const FgSacks: React.FC = () => (<group>
-  <Sack p={[-1.35, 0.24, 0.55]} s={0.72} />
-  <SaltMound p={[1.4, 0, 0.6]} s={0.8} />
+  <Sack p={[-1.02, 0.2, 0.42]} s={0.6} />
+  <SaltMound p={[1.05, 0, 0.45]} s={0.68} />
+  <Bucket p={[0.72, 0, 0.5]} s={0.55} />
 </group>);
 // ---------- place shells (each: own palette / architecture / floor fingerprint) ----------
 const Sky: React.FC<{kind: 'rain' | 'dry' | 'night'}> = ({kind}) => (<group>
@@ -255,16 +264,16 @@ export const SetBefore: React.FC<P> = ({f}) => {
   const bob = Math.abs(Math.sin(lf * 0.32)) * 0.05;
   switch (name) {
     case 'tambakhujan': {
-      const gu = t < 0.55 ? 0 : (t - 0.55) / 0.45; const cx = -0.55 + (1 - (1 - gu) * (1 - gu)) * 1.0;
-      const lift = Math.min(1, t / 0.4);
+      const cx = px([[0, -0.7], [0.5, -0.7], [1, 0.6]], t);
+      const lift = t < 0.5 ? 0.5 - 0.5 * Math.cos(lf * 0.116) : 1;
       return <group>
         <Sky kind="rain" /><PanBands brown />
         <Floor id="floor-garam-hujan" draw={saltFloor('#efece2', '#8a97a5', '#7a9ab8')} />
         <SaltMound p={[-1.75, 0, -0.95]} s={1.25} /><SaltMound p={[1.85, 0, -1.05]} s={1.05} />
         <SaltMound p={[1.25, 0, 0.35]} s={0.8} />
         <Rake p={[-1.25, 0.55, -0.35]} r={[0, 0, 0.55]} s={0.95} />
-        <Sack p={[cx + 0.4, 0.28 + lift * 0.5 + (t >= 0.55 ? bob : 0), -0.22]} s={0.8} r={[0, 0, -0.12]} />
-        <Caping p={[cx, 1.16 + (t >= 0.55 ? bob : 0), -0.28]} side={t < 0.55} />
+        <Sack p={[cx + 0.38, 0.3 + lift * 0.58 + (t >= 0.5 ? bob : 0), -0.2]} s={0.78} r={[0, 0, -0.12 - lift * 0.1]} />
+        <Caping p={[cx, 1.16 + (t >= 0.5 ? bob : 0), -0.28]} side={t < 0.5} />
         
         <Rain f={f} n={30} /><Sparkles f={f} p={[0, 0.25, 0.2]} n={8} />
         <FgSacks />
@@ -288,35 +297,39 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c={SALT} p={[-0.2, 0.045, -0.45]} s={[2.2, 0.09, 1.7]} />
         <B c={MUD} p={[-2.15, 0.04, -0.45]} s={[1.7, 0.08, 1.7]} />
         <B c="#7a5c3c" p={[1.85, 0.04, -0.45]} s={[1.9, 0.08, 1.7]} />
-        <Sign text="PUTIH" p={[-0.62, 1.6, -1.95]} w={0.72} h={0.36} bg={CREAM} fg={SLATE_D} />
-        <Sign text="COKELAT" p={[0.72, 1.6, -1.95]} w={0.85} h={0.36} bg={MUD_D} />
-        <SaltMound p={[-0.95, 0.08, -0.85]} s={0.7} />
-        <Rake p={[0.02, 0.5, -0.35]} r={[0, 0, -0.55 + Math.sin(lf * 0.16) * 0.14]} s={0.9} />
-        <Caping p={[-0.35, 1.24, -0.53]} side />
+        <Sign text="PUTIH" p={[-0.5, 1.62, -1.95]} w={0.62} h={0.34} bg={CREAM} fg={SLATE_D} />
+        <Sign text="COKELAT" p={[0.52, 1.62, -1.95]} w={0.78} h={0.34} bg={MUD_D} />
+        <SaltMound p={[-0.95, 0.08, -0.85]} s={0.55 + t * 0.45} />
+        {(() => { const cx = px([[0, -0.8], [0.5, 0.15], [1, -0.8]], t), sw = Math.sin(lf * 0.2);
+          return <><Rake p={[cx + 0.42 + sw * 0.16, 0.52, -0.32]} r={[0, 0, -0.55 + sw * 0.24]} s={0.9} />
+            <Caping p={[cx, 1.22, -0.48]} side /></>; })()}
         <Rain f={f} n={22} />
       </group>;
     case 'garuk': {
-      const sw = Math.sin(lf * 0.16);
+      const sw = Math.sin(lf * 0.2);
+      const cx = px([[0, -0.75], [1, 0.25]], t);
       return <group>
         <Sky kind="rain" /><PanBands />
         <Floor id="floor-garam-pagi" draw={saltFloor('#f4f1e8', '#9aa5b2', '#8ab0cc')} />
-        <SaltMound p={[1.55, 0, -0.75]} s={1.35} /><SaltMound p={[-1.85, 0, -1.0]} s={1.0} />
+        <SaltMound p={[1.45, 0, -0.75]} s={0.85 + t * 0.75} /><SaltMound p={[-1.85, 0, -1.0]} s={1.0} />
         <SaltMound p={[0.95, 0, 0.45]} s={0.75} />
         {/* rake grooves pile: white ridges in front */}
         {[0, 1, 2].map((i) => <B key={i} c="#ffffff" p={[0.45 + i * 0.12, 0.07 + i * 0.015, 0.28 - i * 0.3]} s={[1.5, 0.13, 0.2]} r={[0, 0.12, 0]} />)}
-        <Rake p={[-0.02 + sw * 0.14, 0.58, -0.08]} r={[0, 0, -0.52 + sw * 0.16]} s={0.95} />
-        <Sack p={[-1.35, 0.34, 0.25]} s={0.95} />
-        <Caping p={[-0.3, 1.14, -0.28]} side />
-        <Cuffs p={[-0.3, 0, -0.28]} />
+        <Rake p={[cx + 0.45 + sw * 0.2, 0.58, -0.08]} r={[0, 0, -0.52 + sw * 0.26]} s={0.95} />
+        {Array.from({length: 8}, (_, i) => { const u = (lf * 0.03 + i / 8) % 1;
+          return <Glow key={i} c="#ffffff" p={[cx + 0.55 + u * 0.75, 0.14 + Math.sin(u * Math.PI) * 0.42, 0.02 + (i % 3) * 0.09]} s={0.03} />; })}
+        <Sack p={[-1.15, 0.3, 0.22]} s={0.85} />
+        <Caping p={[cx, 1.14, -0.23]} side />
+        <Cuffs p={[cx, 0, -0.23]} />
         <Rain f={f} n={16} /><Sparkles f={f} p={[0.5, 0.2, 0.1]} n={9} />
         <FgSacks />
       </group>; }
     case 'gudang': {
-      const gu = Math.min(1, t / 0.55); const cx = -1.15 + (1 - (1 - gu) * (1 - gu)) * 0.8;
+      const cx = px([[0, -1.2], [0.45, -0.25], [1, -0.25]], t);
       return <group>
         <Tex id="wall-gudang" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#d8cfb8', WOOD, '#7a6a4e')} />
         <Floor id="floor-gudang" draw={planks('#a8845a', '#97744a')} />
-        <Sign text="GUDANG GARAM" p={[-0.3, 1.95, -1.82]} w={1.1} h={0.46} bg={WOOD_D} />
+        <Sign text="GUDANG GARAM" p={[0, 2.22, -1.82]} w={1.05} h={0.44} bg={WOOD_D} />
         {/* stacked salt sacks both sides */}
         {[-1.6, 1.65].map((x, si) => <group key={si} position={[x, 0, -1.15]}>
           {[0, 1, 2].map((row) => [0, 1].map((col) =>
@@ -327,59 +340,105 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c={SLATE_D} p={[0, 0.1, 0]} s={[1.05, 0.2, 0.8]} />
           <C c={GREY_D} p={[0.42, 0.85, -0.2]} s={[0.045, 1.5, 0.045]} />
           <C c={CREAM} p={[0.42, 1.72, -0.14]} s={[0.3, 0.06, 0.3]} r={[Math.PI / 2, 0, 0]} />
-          <B c="#c8432a" p={[0.42, 1.78, -0.1]} s={[0.035, 0.26, 0.02]} r={[0, 0, -0.7 + Math.sin(f * 0.12) * 0.18]} />
+          <B c="#c8432a" p={[0.42, 1.78, -0.1]} s={[0.035, 0.26, 0.02]} r={[0, 0, -0.7 + cl01((t - 0.45) / 0.37) * 1.15 + Math.sin(f * 0.3) * 0.22 * cl01((t - 0.45) / 0.37)]} />
         </group>
-        <Sack p={[cx + 0.26, t < 0.55 ? 0.85 + bob : 0.55, -0.18]} s={0.76} r={[0, 0, -0.1]} />
-        <Caping p={[cx, 1.16 + (t < 0.55 ? bob : 0), -0.2]} side />
+        {(() => { const u = cl01((t - 0.45) / 0.37);
+          const sx2 = (cx + 0.28) * (1 - u) + 0.6 * u, sy = 0.88 * (1 - u) + 0.58 * u + Math.sin(u * Math.PI) * 0.38;
+          return <Sack p={[sx2, t < 0.45 ? 0.88 + bob : sy, -0.18]} s={0.76} r={[0, 0, -0.1 - u * 0.15]} />; })()}
+        <Caping p={[cx, 1.16 + (t < 0.45 ? bob : 0), -0.2]} side />
         
         <LampHang p={[-1.2, 3.15, -0.7]} f={f} /><LampHang p={[1.3, 3.15, -0.7]} f={f + 9} c={WOOD_D} />
         <FgSacks />
       </group>; }
-    case 'pasar':
+    case 'pasar': {
+      // Berebut fisik: karung berpindah tangan — pikul masuk, angkat tinggi,
+      // serah ke pedagang, pemenang angkat+cheer; karung kedua direbut
+      // shopper dari lapak; petani angkat karung berikutnya dari tumpukan.
+      const mx = px([[0, -1.05], [0.24, -0.5], [1, -0.5]], t);
+      const wx = px([[0, 0.95], [0.3, 0.38], [0.58, 0.38], [0.8, 0.78], [1, 0.78]], t);
+      const u1 = cl01((t - 0.46) / 0.16);            // serah: petani -> pedagang
+      const lift1 = t < 0.24 ? 0.88 + bob : t < 0.46 ? 0.62 + (0.5 - 0.5 * Math.cos(lf * 0.116)) * 0.62
+        : 0.95 + (0.5 - 0.5 * Math.cos(lf * 0.116 + 1.2)) * 0.45;
+      const sack1x = (mx + 0.36) * (1 - u1) + (wx - 0.3) * u1;
+      const u2 = cl01((t - 0.66) / 0.2);             // petani angkat karung berikutnya
+      const u3 = cl01((t - 0.75) / 0.18);            // shopper rebut karung lapak
       return <group>
         <Sky kind="rain" />
         <Tex id="wall-pasar" p={[0, 1.6, -2.3]} s={[8.4, 3.2]} draw={wallPaint('#e2d8c2', '#b89a6a', '#8a6a48')} />
         <Floor id="floor-pasar" draw={mudFloor} />
-        <Sign text="PASAR" p={[0.1, 2.12, -1.85]} w={1.05} h={0.46} bg={SLATE} />
-        {[-1.75, 0.15, 1.9].map((x, i) => <group key={i} position={[x, 0, -1.35]}>
-          <B c={WOOD_D} p={[0, 0.5, 0]} s={[1.5, 0.1, 0.8]} />
-          {[[-0.65, -0.3], [0.65, -0.3], [-0.65, 0.3], [0.65, 0.3]].map(([lx, lz], k) => <B key={k} c="#4a3618" p={[lx, 0.25, lz]} s={[0.07, 0.5, 0.07]} />)}
-          <C c={WOOD_D} p={[0, 1.15, 0]} s={[0.035, 1.3, 0.035]} />
-          <Cone c={[SLATE, '#b8573a', GREY][i]} p={[0, 1.88, 0]} s={[1.05, 0.42, 1.05]} />
+        <Sign text="PASAR" p={[0, 2.38, -1.85]} w={0.95} h={0.42} bg={SLATE} />
+        {[-1.6, 0.1, 1.75].map((x, i) => <group key={i} position={[x, 0, -1.4]}>
+          <B c={WOOD_D} p={[0, 0.5, 0]} s={[1.45, 0.1, 0.8]} />
+          {[[-0.62, -0.3], [0.62, -0.3], [-0.62, 0.3], [0.62, 0.3]].map(([lx, lz], k) => <B key={k} c="#4a3618" p={[lx, 0.25, lz]} s={[0.07, 0.5, 0.07]} />)}
+          <C c={WOOD_D} p={[0, 1.12, 0]} s={[0.035, 1.25, 0.035]} />
+          <Cone c={[SLATE, '#b8573a', GREY][i]} p={[0, 1.82, 0]} s={[1.0, 0.4, 1.0]} />
           {Array.from({length: 6}, (_, k) => <S key={k} c={k % 2 ? SALT : '#d8c8a8'}
-            p={[-0.55 + (k % 3) * 0.5, 0.68, -0.18 + Math.floor(k / 3) * 0.36]} s={[0.19, 0.14, 0.18]} />)}
+            p={[-0.52 + (k % 3) * 0.48, 0.68, -0.18 + Math.floor(k / 3) * 0.36]} s={[0.19, 0.14, 0.18]} />)}
         </group>)}
-        <Sack p={[0.02, 0.72, 0.02]} s={1.0} />
-        <Caping p={[-0.55, 1.16, -0.23]} side />
-        <Cuffs p={[-0.55, 0, -0.23]} />
+        {/* foreground lapak meja + tumpukan garam/karung: band bawah terisi */}
+        <group position={[0, 0, 0.78]}>
+          <B c={WOOD} p={[0, 0.34, 0]} s={[2.5, 0.09, 0.55]} />
+          {[[-1.1, -0.18], [1.1, -0.18], [-1.1, 0.18], [1.1, 0.18]].map(([lx, lz], k) => <B key={k} c={WOOD_D} p={[lx, 0.19, lz]} s={[0.08, 0.38, 0.08]} />)}
+          <SaltMound p={[-0.85, 0.38, 0]} s={0.5} /><SaltMound p={[0.2, 0.38, 0.05]} s={0.42} />
+          <Bucket p={[0.88, 0.38, 0]} s={0.55} />
+          <Sack p={[0.62, 0.54, -0.08]} s={0.45} />
+        </group>
+        <Sack p={[sack1x, lift1, -0.12]} s={0.8} r={[0, 0, -0.1]} />
+        <Sack p={[-0.88, 0.26 + u2 * (0.5 + Math.sin(lf * 0.116) * 0.16), -0.02]} s={0.62} r={[0, 0, 0.08]} />
+        <SaltMound p={[-1.0, 0, 0.95]} s={0.9} /><SaltMound p={[1.02, 0, 0.98]} s={0.85} />
+        <Sack p={[0.95, 0.68 + u3 * 0.5, -0.72]} s={0.66} r={[0, 0, -0.14]} />
+        {Array.from({length: 7}, (_, i) => { const u = (lf * 0.035 + i / 7) % 1;
+          return <Glow key={i} c="#ffffff" p={[sack1x - 0.25 + u * 0.5, lift1 + 0.42 - u * u * 0.5, 0.05]} s={0.026} />; })}
+        <Caping p={[mx, 1.16 + (t < 0.24 ? bob : 0), -0.23]} side />
         <Rain f={f} n={24} />
-        <FgSacks />
-      </group>;
-    case 'warung':
+      </group>; }
+    case 'warung': {
+      // Menuang + mengaduk + bisik: teko di tangan tetangga miring menuang
+      // ke gelas di meja depan (aliran kopi terlihat), uap besar, meja
+      // foreground mengisi band bawah; penjaga mengaduk panci di belakang.
+      const ax = px([[0, -0.58], [0.55, -0.34], [1, -0.34]], t);
+      const pour = t < 0.32 ? Math.sin(cl01(t / 0.32) * Math.PI) : 0;
+      const stir = t >= 0.32 && t < 0.58 ? Math.sin(lf * 0.42) * 0.09 : 0;
       return <group>
         <Sky kind="rain" /><PanBands brown />
         <Floor id="floor-warung" draw={mudFloor} />
         <Tex id="wall-warung" p={[0, 2.05, -2.05]} s={[7.6, 4.1]} draw={wallPaint('#cdbfa4', WOOD, '#7a6a4e')} />
-        {Array.from({length: 9}, (_, i) => <B key={i} c={i % 2 ? CREAM : SLATE} p={[-1.9 + i * 0.475, 2.78, -1.5]} s={[0.475, 0.05, 0.95]} r={[0.42, 0, 0]} />)}
-        <Sign text="WARUNG KOPI" p={[0, 2.2, -1.9]} w={1.35} h={0.46} bg={WOOD_D} />
-        <group position={[1.35, 0, -1.05]}>
-          <B c={WOOD_D} p={[0, 0.45, 0]} s={[1.35, 0.9, 0.6]} />
-          {[-0.42, -0.14, 0.14, 0.42].map((x, i) => <group key={i} position={[x, 1.12, 0.12]}>
+        {Array.from({length: 9}, (_, i) => <B key={i} c={i % 2 ? CREAM : SLATE} p={[-1.9 + i * 0.475, 2.85, -1.5]} s={[0.475, 0.05, 0.95]} r={[0.42, 0, 0]} />)}
+        <Sign text="WARUNG KOPI" p={[0.05, 2.28, -1.9]} w={1.12} h={0.42} bg={WOOD_D} />
+        {/* rak botol + panci penjaga warung */}
+        <group position={[1.3, 0, -1.1]}>
+          <B c={WOOD_D} p={[0, 0.45, 0]} s={[1.25, 0.9, 0.6]} />
+          {[-0.42, -0.14, 0.14, 0.42].map((x, i) => <group key={i} position={[x, 1.1, 0.12]}>
             <C c={[SLATE, '#b8573a', GREY, '#d8b878'][i]} p={[0, 0, 0]} s={[0.11, 0.34, 0.11]} />
             <C c={WOOD_D} p={[0, 0.2, 0]} s={[0.12, 0.06, 0.12]} />
           </group>)}
+          <C c={GREY_D} p={[-0.25, 1.02, 0.32]} s={[0.26, 0.3, 0.26]} />
+          <Steam p={[-0.25, 1.22, 0.36]} f={f + 3} big={0.6} />
         </group>
-        <group position={[-0.05, 0, -0.85]}>
-          <B c={WOOD} p={[0, 0.46, 0]} s={[1.5, 0.08, 0.45]} />
-          {[[-0.65, -0.15], [0.65, -0.15], [-0.65, 0.15], [0.65, 0.15]].map(([x, z], i) => <B key={i} c={WOOD_D} p={[x, 0.22, z]} s={[0.07, 0.44, 0.07]} />)}
-          <C c={SLATE} p={[-0.4, 0.64, 0]} s={[0.12, 0.26, 0.12]} />
-          <Steam p={[-0.4, 0.8, 0.05]} f={f} big={0.75} />
-          <C c={CREAM} p={[0.35, 0.55, 0.05]} s={[0.1, 0.1, 0.1]} />
-          <Steam p={[0.35, 0.64, 0.08]} f={f + 6} big={0.55} />
+        {/* meja depan besar: gelas, teko, karung, ember — band bawah penuh */}
+        <group position={[0, 0, 0.72]}>
+          <B c={WOOD} p={[0, 0.46, 0]} s={[2.6, 0.09, 0.6]} />
+          {[[-1.15, -0.2], [1.15, -0.2], [-1.15, 0.2], [1.15, 0.2]].map(([lx, lz], k) => <B key={k} c={WOOD_D} p={[lx, 0.25, lz]} s={[0.08, 0.5, 0.08]} />)}
+          <B c={WOOD_D} p={[0, 0.16, 0.24]} s={[2.4, 0.3, 0.05]} />
+          <C c={CREAM} p={[-0.05, 0.57, 0.05]} s={[0.13, 0.14, 0.13]} />
+          <Steam p={[-0.05, 0.7, 0.08]} f={f} big={0.55} />
+          <C c={CREAM} p={[0.62, 0.57, 0.1]} s={[0.12, 0.13, 0.12]} />
+          <Steam p={[0.62, 0.69, 0.12]} f={f + 6} big={0.5} />
+          <Sack p={[-0.95, 0.66, -0.02]} s={0.52} />
+          <Bucket p={[1.02, 0.5, 0.02]} s={0.58} />
+          {/* sendok aduk berputar di gelas */}
+          <B c={GREY_D} p={[-0.05 + stir, 0.76, 0.08]} s={[0.025, 0.3, 0.025]} r={[0, 0, stir * 3.2]} />
         </group>
-        <Rain f={f} n={18} />
-        <FgSacks />
-      </group>;
+        {/* teko di tangan: miring menuang, aliran kopi ke gelas */}
+        <group position={[ax + 0.42, t < 0.4 ? 0.98 + pour * 0.1 : 0.72, 0.42]} rotation={[0, 0, -pour * 0.85]}>
+          <S c={SLATE} p={[0, 0, 0]} s={[0.17, 0.15, 0.15]} />
+          <Cone c={SLATE_D} p={[0.2, 0.05, 0]} s={[0.06, 0.22, 0.06]} r={[0, 0, -1.9]} />
+          <Tor c={GREY_D} p={[-0.16, 0.06, 0]} s={0.1} />
+          <C c={WOOD_D} p={[0, 0.16, 0]} s={[0.07, 0.06, 0.07]} />
+        </group>
+        {pour > 0.25 && <B c="#4a2e18" p={[ax + 0.62, 0.82, 0.46]} s={[0.03, 0.34, 0.03]} r={[0, 0, 0.22]} />}
+        <Rain f={f} n={16} />
+      </group>; }
     case 'dermaga': case 'perahu': {
       const behind = name === 'perahu';
       return <group>
@@ -403,7 +462,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c={CREAM} p={[0.14, 0.92, 0]} s={[0.5, 0.66, 0.03]} r={[0, 0, Math.sin(f * 0.045 + i) * 0.06]} />
           <Sack p={[-0.45, 0.55, 0.05]} s={0.62} />
         </group>)}
-        {behind && <group position={[1.12, 0.1, 0.4]} rotation={[0, -0.35, 0]}>
+        {behind && <group position={[0.92, 0.1, 0.42]} rotation={[0, -0.35, 0]}>
           <B c={SLATE_D} p={[0, 0.3, 0]} s={[2.1, 0.6, 0.75]} />
           <C c={WOOD_D} p={[-0.2, 1.15, 0]} s={[0.04, 1.5, 0.04]} />
           <B c="#e6ddc4" p={[0.12, 1.25, 0]} s={[0.62, 0.85, 0.03]} r={[0, 0, Math.sin(f * 0.05) * 0.05]} />
@@ -414,11 +473,14 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <Glow c="#ffd98a" p={[0, 2.42, 0.05]} s={0.17 + 0.015 * Math.sin(f * 0.2)} />
           <Cone c={SLATE_D} p={[0, 2.62, 0]} s={[0.34, 0.26, 0.34]} />
         </group>
-        <Sack p={[1.25, 0.48, -0.35]} s={0.9} />
+        <Sack p={[1.02, 0.44, -0.3]} s={0.8} />
+        <B c={WOOD} p={[-1.05, 0.22, 0.42]} s={[0.62, 0.44, 0.5]} r={[0, 0.2, 0]} />
+        <Sack p={[-1.02, 0.62, 0.42]} s={0.55} />
+        <Bucket p={[0.68, 0, 0.48]} s={0.6} />
         <Sparkles f={f} p={[0, 0.3, 0.75]} n={8} spread={3.2} />
       </group>; }
     case 'jalanpulang': {
-      const cx = -1.25 + (1 - (1 - t) * (1 - t)) * 1.8;
+      const cx = px([[0, -1.3], [1, 0.65]], t);
       return <group>
         <Sky kind="rain" /><PanBands brown />
         <Floor id="floor-pematang" draw={mudFloor} />
@@ -426,7 +488,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c="#97744a" p={[0, 0.06, -0.25]} s={[6.6, 0.12, 1.25]} r={[0, 0.1, 0]} />
         <B c={SALT_D} p={[-1.9, 0.05, 0.75]} s={[2.6, 0.1, 1.1]} />
         <B c={MUD} p={[2.0, 0.05, 0.8]} s={[2.6, 0.1, 1.15]} />
-        <group position={[1.12, 0, -1.25]} rotation={[0, 0, -0.04]}>
+        <group position={[0.95, 0, -1.25]} rotation={[0, 0, -0.04]}>
           <C c={WOOD_D} p={[0, 0.7, 0]} s={[0.045, 1.4, 0.045]} />
           <Sign text="PULANG" p={[0, 1.58, 0.03]} w={1.0} h={0.42} bg={SLATE} />
         </group>
@@ -436,8 +498,10 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <Cone c="#8a5a3a" p={[0, 1.85, 0]} s={[1.25, 0.75, 0.6]} r={[0, Math.PI / 4, 0]} />
           <Glow c="#ffd98a" p={[-0.3, 0.85, 0.28]} s={0.13} />
         </group>
-        <Rake p={[cx + 0.22, 1.0 + bob, -0.42]} r={[0, 0, 1.15]} s={0.8} />
-        <Chicken p={[cx - 0.48, 0.1, 0.22]} f={f} />
+        <Rake p={[cx + 0.4, 0.66 + bob * 0.6, -0.02]} r={[0, 0, -0.3 + Math.sin(lf * 0.32) * 0.14]} s={0.82} />
+        <Chicken p={[cx - 0.52, 0.1, 0.26]} f={f} />
+        {Array.from({length: 6}, (_, i) => { const u = (lf * 0.05 + i / 6) % 1;
+          return <Glow key={i} c="#bfe2f5" p={[cx - 0.15 + (i % 3) * 0.16, 0.06 + Math.sin(u * Math.PI) * 0.16, 0.18]} s={0.028} />; })}
         <Caping p={[cx, 1.16 + bob, -0.18]} side />
         
         <Rain f={f} n={24} />
@@ -450,7 +514,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <group position={[1.85, 2.0, -1.86]}>
           <C c={CREAM} p={[0, 0, 0]} s={[0.34, 0.06, 0.34]} r={[Math.PI / 2, 0, 0]} />
           <Tor c={WOOD_D} p={[0, 0, 0.04]} s={0.34} />
-          <B c="#241726" p={[0, 0.1, 0.06]} s={[0.035, 0.24, 0.02]} r={[0, 0, 0.5]} />
+          <B c="#241726" p={[Math.sin(lf * 0.09) * 0.09, Math.cos(lf * 0.09) * 0.09, 0.06]} s={[0.035, 0.24, 0.02]} r={[0, 0, -lf * 0.09]} />
           <B c="#241726" p={[0.08, 0, 0.06]} s={[0.2, 0.035, 0.02]} />
         </group>
         <Tex id="foto-dinding-kecil" p={[-1.85, 2.15, -1.86]} s={[0.72, 0.9]} r={[0, 0, -0.03]} draw={fotoAyahTex} basic />
@@ -471,13 +535,16 @@ export const SetBefore: React.FC<P> = ({f}) => {
     case 'sumurtua': case 'pintusumur': {
       const rain = name === 'pintusumur';
       const open = Math.min(1, Math.max(0, (t - 0.15) / 0.55));
+      const cx = rain ? px([[0, -0.28], [0.5, -0.7], [1, -0.45]], t)
+        : px([[0, -0.3], [0.45, -0.72], [1, -0.72]], t);
+      const winch = cl01((t - 0.5) / 0.35);   // timba naik saat putar_jam
       return <group>
         <Sky kind="rain" />
         <Tex id="wall-rumah-luar" p={[-2.15, 1.8, -2.25]} s={[4.4, 3.6]} draw={wallPaint('#e0d4b8', '#b89a6a', '#7a6a4e')} />
         <Cone c="#8a5a3a" p={[-2.15, 3.85, -2.15]} s={[2.2, 0.9, 0.9]} r={[0, Math.PI / 4, 0]} />
         <Floor id="floor-sumur" draw={mudFloor} />
         <B c={SALT_D} p={[1.9, 0.05, 0.7]} s={[2.8, 0.1, 1.4]} />
-        {!rain && <Sign text="SUMUR TUA" p={[0.55, 2.5, -1.6]} w={1.0} h={0.44} bg={SLATE_D} r={[0, 0, -0.03]} />}
+        {!rain && <Sign text="SUMUR TUA" p={[0.42, 2.52, -1.6]} w={0.92} h={0.42} bg={SLATE_D} r={[0, 0, -0.03]} />}
         {/* old stone well with heavy wooden door */}
         <group position={[0.55, 0, -1.2]} scale={0.82}>
           <C c="#7a7d82" p={[0, 0.55, 0]} s={[0.78, 1.1, 0.78]} />
@@ -497,13 +564,21 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <C c={WOOD_D} p={[0.85, 1.15, -0.3]} s={[0.06, 2.3, 0.06]} />
           <Cone c="#8a5a3a" p={[0, 2.62, -0.3]} s={[1.35, 0.62, 0.95]} r={[0, Math.PI / 4, 0]} />
         </group>
-        <Bucket p={[-0.38, 0, 0.32]} s={0.68} />
-        {rain && open > 0.4 && <group>
-          <B c="#3a8ac2" p={[0.95, 0.16, 0.15]} s={[1.7, 0.09, 0.34]} r={[0, -0.35, 0]} />
-          <B c="#7ac2e8" p={[0.95 + Math.sin(f * 0.3) * 0.06, 0.22, 0.15]} s={[1.5, 0.04, 0.18]} r={[0, -0.35, 0]} />
+        <Bucket p={[-0.12, 0, 0.38]} s={0.6} />
+        {!rain && <group>
+          <C c={WOOD_D} p={[0.55, 1.95 - winch * 0.42, -0.72]} s={[0.018, 0.95 - winch * 0.85, 0.018]} />
+          <Bucket p={[0.55, 0.42 + winch * 0.95, -0.72]} s={0.72} r={[0, 0, Math.sin(lf * 0.24) * 0.09]} />
+          {winch > 0.7 && Array.from({length: 6}, (_, i) => { const u = (lf * 0.04 + i / 6) % 1;
+            return <Glow key={i} c="#7ac2e8" p={[0.42 + (i % 3) * 0.13, 1.62 - u * 0.55, -0.55]} s={0.03} />; })}
         </group>}
-        <Caping p={[-0.53, 1.14, -0.23]} side />
-        <Cuffs p={[-0.53, 0, -0.23]} />
+        {rain && open > 0.3 && <group>
+          <B c="#2a7ab8" p={[0.55 + open * 0.45, 0.15, 0.18]} s={[0.5 + open * 1.5, 0.1, 0.38]} r={[0, -0.3, 0]} />
+          {Array.from({length: 7}, (_, i) => { const u = (lf * 0.016 + i / 7) % 1;
+            return <B key={i} c="#bfe2f5" p={[0.25 + u * 1.65 * open, 0.21, 0.3 - u * 0.42]} s={[0.3, 0.035, 0.13]} r={[0, -0.3, 0]} />; })}
+          <SaltMound p={[1.35, 0, 0.32]} s={0.62} />
+        </group>}
+        <Caping p={[cx, 1.14, -0.23]} side />
+        <Cuffs p={[cx, 0, -0.23]} />
         <Rain f={f} n={rain ? 30 : 16} />
         <FgSacks />
       </group>; }
@@ -514,11 +589,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c={WOOD_D} p={[0, 0.36, -0.75]} s={[3.0, 0.14, 0.85]} />
         <Tex id="foto-ayah-besar" p={[0, 1.14, -0.65]} s={[1.08, 1.36]} r={[0, 0, 0.025]} draw={fotoAyahTex} basic />
         <Caping p={[-1.4, 0.72, -0.45]} />
-        <Bucket p={[1.4, 0.42, -0.5]} s={0.9} />
+        <Bucket p={[1.18, 0.42, -0.5]} s={0.85} />
         <LampHang p={[0, 3.05, -0.6]} f={f} c={WOOD_D} />
         <FgSacks />
       </group>;
-    case 'pantai':
+    case 'pantai': {
+      const cx = px([[0, -0.65], [0.5, -0.65], [0.78, 0.15], [1, 0.15]], t);
+      const pourU = cl01((t - 0.8) / 0.14);
       return <group>
         <Sky kind="dry" />
         {/* sea band + waves */}
@@ -533,9 +610,14 @@ export const SetBefore: React.FC<P> = ({f}) => {
           g.fillStyle = 'rgba(90,176,220,.55)'; g.fillRect(0, 0, w, h * 0.3);
           g.fillStyle = 'rgba(255,255,255,.85)';
           for (let i = 0; i < 24; i++) g.fillRect(R(i + 12) * w, h * (0.26 + R(i) * 0.08), 40 + R(i) * 80, 7); }} />
-        <Sign text="MUSIM KEMARAU" p={[0.75, 2.15, -1.95]} w={1.45} h={0.46} bg="#b8573a" />
-        <C c={WOOD_D} p={[0.02, 1.15, -1.98]} s={[0.045, 2.3, 0.045]} />
-        <C c={WOOD_D} p={[1.48, 1.15, -1.98]} s={[0.045, 2.3, 0.045]} />
+        <Sign text="MUSIM KEMARAU" p={[0.32, 2.2, -1.95]} w={1.28} h={0.44} bg="#b8573a" />
+        <C c={WOOD_D} p={[-0.24, 1.15, -1.98]} s={[0.045, 2.3, 0.045]} />
+        <C c={WOOD_D} p={[0.88, 1.15, -1.98]} s={[0.045, 2.3, 0.045]} />
+        {Array.from({length: 3}, (_, i) => { const gx = -2.4 + ((lf * 0.011 + i * 0.37) % 1) * 4.8;
+          return <group key={i} position={[gx, 2.75 - i * 0.28 + Math.sin(lf * 0.2 + i * 2) * 0.07, -2.2]}>
+            <B c="#ffffff" p={[-0.14, 0, 0]} s={[0.3, 0.035, 0.05]} r={[0, 0, 0.5 + Math.sin(lf * 0.42 + i) * 0.35]} />
+            <B c="#ffffff" p={[0.14, 0, 0]} s={[0.3, 0.035, 0.05]} r={[0, 0, -0.5 - Math.sin(lf * 0.42 + i) * 0.35]} />
+          </group>; })}
         {/* boat on the sea */}
         <group position={[-2.0, 0.55 + Math.sin(f * 0.05) * 0.04, -2.0]}>
           <B c={SLATE} p={[0, 0.15, 0]} s={[1.5, 0.36, 0.55]} r={[0, 0.2, 0.02]} />
@@ -543,17 +625,21 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c="#ffffff" p={[0.2, 0.85, 0]} s={[0.55, 0.7, 0.03]} r={[0, 0, Math.sin(f * 0.05) * 0.05]} />
         </group>
         {/* jerry cans he fills */}
-        {[0.85, 1.35].map((x, i) => <group key={i} position={[x, 0, -0.35]}>
+        {[0.78, 1.22].map((x, i) => <group key={i} position={[x, 0, -0.35]}>
           <B c={i ? SLATE : '#b8573a'} p={[0, 0.32, 0]} s={[0.42, 0.64, 0.34]} />
           <B c={WOOD_D} p={[0, 0.7, 0]} s={[0.3, 0.09, 0.12]} />
         </group>)}
-        <Bucket p={[0.08, t < 0.55 ? 0.3 + Math.sin(f * 0.18) * 0.08 : 0.58, 0.02]} r={[0, 0, t < 0.55 ? 0.35 : -0.5]} s={0.8} />
-        {t >= 0.55 && <B c="#5ab0dc" p={[0.52, 0.42, 0.02]} s={[0.09, 0.55, 0.09]} r={[0, 0, 0.35]} />}
-        <Caping p={[-0.35, 1.14, -0.28]} side />
-        <Cuffs p={[-0.35, 0, -0.28]} />
+        <Bucket p={[cx + 0.44, t < 0.34 ? 0.26 + Math.abs(Math.sin(lf * 0.17)) * 0.34
+            : t < 0.8 ? 0.72 + bob : 0.92, 0.02]}
+          r={[0, 0, t < 0.34 ? 0.55 * Math.sin(lf * 0.17) : -pourU * 1.15]} s={0.78} />
+        {t < 0.34 && Array.from({length: 6}, (_, i) => { const u = (lf * 0.045 + i / 6) % 1;
+          return <Glow key={i} c="#bfe2f5" p={[cx + 0.3 + (i % 3) * 0.18, 0.1 + Math.sin(u * Math.PI) * 0.4, 0.16]} s={0.032} />; })}
+        {pourU > 0.2 && <B c="#5ab0dc" p={[0.68, 0.72, 0.0]} s={[0.08, 0.62, 0.08]} r={[0, 0, 0.3]} />}
+        <Caping p={[cx, 1.14 + (t >= 0.5 && t < 0.8 ? bob : 0), -0.28]} side />
+        <Cuffs p={[cx, 0, -0.28]} />
         <Sparkles f={f} p={[-0.8, 0.5, -1.4]} n={9} spread={3.4} />
         <FgSacks />
-      </group>;
+      </group>; }
     case 'dalamsumur': {
       const level = 0.35 + t * 1.15;
       return <group>
@@ -570,15 +656,17 @@ export const SetBefore: React.FC<P> = ({f}) => {
         </group>)}
         <B c="#1e4a6e" p={[0, level / 2 + 0.12, -0.85]} s={[1.22, level, 0.66]} />
         <B c="#5ab0dc" p={[0, level + 0.14, -0.82]} s={[1.22, 0.07, 0.7]} />
-        {Array.from({length: 9}, (_, i) => { const u = (f * 0.02 + R(i + 3)) % 1;
+        {Array.from({length: 15}, (_, i) => { const u = (f * 0.028 + R(i + 3)) % 1;
           return <Glow key={i} c="#bfe2f5" p={[(R(i + 7) - 0.5) * 0.95, 0.25 + u * Math.max(0.2, level - 0.15), -0.45]} s={0.028 + R(i) * 0.03} />; })}
-        <Sign text="ILUSTRASI" p={[-0.85, 3.08, -1.55]} w={0.92} h={0.4} bg={CREAM} fg={SLATE_D} />
-        <Sign text="AIR LAUT" p={[1.12, 3.08, -1.55]} w={0.95} h={0.4} bg={SLATE} />
-        <Bucket p={[0, 2.95, -0.8]} s={0.85} />
+        <Sign text="ILUSTRASI" p={[-0.72, 3.08, -1.55]} w={0.84} h={0.38} bg={CREAM} fg={SLATE_D} />
+        <Sign text="AIR LAUT" p={[0.78, 3.08, -1.55]} w={0.86} h={0.38} bg={SLATE} />
+        <Bucket p={[-0.42, 3.02, -0.8]} s={0.8} r={[0, 0, -0.95]} />
+        {Array.from({length: 7}, (_, i) => { const u = (lf * 0.05 + i / 7) % 1;
+          return <Glow key={i} c="#5ab0dc" p={[-0.08 + Math.sin(u * 5) * 0.03, 3.12 - u * (3.0 - level), -0.55]} s={0.04} />; })}
         <Sparkles f={f} p={[0, 0.6, -0.3]} n={8} spread={1.1} />
       </group>; }
     case 'aliran': {
-      const cx = -1.15 + (1 - (1 - t) * (1 - t)) * 1.6;
+      const cx = px([[0, -1.2], [0.68, 0.3], [1, 0.3]], t);
       return <group>
         <Sky kind="rain" /><PanBands />
         <Floor id="floor-aliran" draw={saltFloor('#efece2', '#8a97a5', '#7a9ab8')} />
@@ -587,45 +675,59 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c="#2a7ab8" p={[0, 0.15, 0.32]} s={[6.8, 0.07, 0.46]} r={[0, -0.16, 0]} />
         {Array.from({length: 9}, (_, i) => { const u = ((f * 0.012 + i / 9) % 1);
           return <B key={i} c="#bfe2f5" p={[-2.9 + u * 5.8, 0.2, 0.32 + (u - 0.5) * -0.95]} s={[0.34, 0.035, 0.13]} r={[0, -0.16, 0]} />; })}
-        <Sign text="AIR ASIN" p={[0.92, 1.78, -1.7]} w={0.98} h={0.42} bg={SLATE} />
-        <C c={WOOD_D} p={[0.85, 0.9, -1.73]} s={[0.045, 1.8, 0.045]} />
-        <C c={WOOD_D} p={[1.85, 0.9, -1.73]} s={[0.045, 1.8, 0.045]} />
+        <Sign text="AIR ASIN" p={[0.48, 1.85, -1.7]} w={0.92} h={0.42} bg={SLATE} />
+        <C c={WOOD_D} p={[0.08, 0.92, -1.73]} s={[0.045, 1.85, 0.045]} />
+        <C c={WOOD_D} p={[0.88, 0.92, -1.73]} s={[0.045, 1.85, 0.045]} />
         <SaltMound p={[2.05, 0, -0.75]} s={1.15} /><SaltMound p={[-2.05, 0, -0.9]} s={0.95} />
-        <Bucket p={[-1.55, 0, 0.15]} s={0.9} />
-        <Caping p={[cx, 1.16 + bob, -0.13]} side />
+        <Bucket p={[cx + 0.4, t < 0.68 ? 0.68 + bob : t < 0.86 ? 0.3 : 0.55 + Math.sin(lf * 0.2) * 0.1, 0.08]}
+          r={[0, 0, t >= 0.86 ? -0.85 : Math.sin(lf * 0.32) * 0.12]} s={0.72} />
+        {t >= 0.86 && <B c="#5ab0dc" p={[cx + 0.72, 0.36, 0.12]} s={[0.07, 0.5, 0.07]} r={[0, 0, 0.32]} />}
+        <Caping p={[cx, 1.16 + (t < 0.68 ? bob : 0), -0.13]} side />
         
         <Rain f={f} n={22} /><Sparkles f={f} p={[1.2, 0.25, -0.2]} n={8} />
         <FgSacks />
       </group>; }
-    case 'petak':
+    case 'petak': {
+      const cx = px([[0, -0.7], [0.3, -0.45], [0.72, 0.05], [1, 0.05]], t);
+      const sw = Math.sin(lf * 0.2);
+      const heave = cl01((t - 0.74) / 0.2);
       return <group>
         <Sky kind="rain" />
         <Floor id="floor-petak" draw={saltFloor('#f7f5ee', '#8a97a5', '#a8c8e0')} />
         {/* shallow pan ridges + crystal clusters foreground */}
         {[0, 1, 2, 3].map((i) => <B key={i} c="#ffffff" p={[0.15, 0.06 + i * 0.012, 0.75 - i * 0.42]} s={[3.6, 0.11, 0.24]} r={[0, 0.08, 0]} />)}
-        {[[-1.15, 0.55], [0.75, 0.35], [1.45, -0.25], [-0.55, -0.75]].map(([x, z], i) => <group key={i} position={[x, 0.12, z]}>
+        {[[-1.05, 0.55], [0.75, 0.35], [1.3, -0.25], [-0.55, -0.75]].map(([x, z], i) => <group key={i} position={[x, 0.12, z]} scale={[0.75 + t * 0.55, 0.75 + t * 0.55, 0.75 + t * 0.55]}>
           <Cone c="#ffffff" p={[0, 0.16, 0]} s={[0.2, 0.36, 0.2]} r={[0, 0, 0.14]} />
           <Cone c="#dfe9f2" p={[0.17, 0.11, 0.06]} s={[0.14, 0.26, 0.14]} r={[0, 0, -0.2]} />
           <Steam p={[0, 0.34, 0.05]} f={f + i * 7} big={0.85} />
         </group>)}
-        <SaltMound p={[1.75, 0, -1.05]} s={1.1} />
-        <Rake p={[-1.25, 0.5, -0.3]} r={[0, 0, 0.6]} s={0.95} />
-        <Sack p={[0.42, 0.34, 0.42]} s={0.95} />
-        <Caping p={[-0.35, 0.98, -0.33]} />
-        <Cuffs p={[-0.35, 0, -0.33]} />
-        <Sparkles f={f} p={[0.3, 0.35, 0.15]} n={16} spread={2.6} />
+        <SaltMound p={[1.55, 0, -1.0]} s={0.7 + t * 0.65} />
+        <Rake p={[cx + 0.46 + (t >= 0.3 && t < 0.74 ? sw * 0.2 : 0), 0.56, -0.05]}
+          r={[0, 0, -0.52 + (t >= 0.3 && t < 0.74 ? sw * 0.26 : 0)]} s={0.92} />
+        {t >= 0.3 && t < 0.74 && Array.from({length: 8}, (_, i) => { const u = (lf * 0.032 + i / 8) % 1;
+          return <Glow key={i} c="#ffffff" p={[cx + 0.6 + u * 0.7, 0.14 + Math.sin(u * Math.PI) * 0.44, 0.1 + (i % 3) * 0.09]} s={0.032} />; })}
+        <Sack p={[0.52, 0.32 + heave * (0.62 + Math.sin(lf * 0.116) * 0.14), 0.3]} s={0.88} r={[0, 0, -0.08]} />
+        <Caping p={[cx, t < 0.3 ? 0.98 : 1.12, -0.28]} side={t >= 0.3} />
+        <Cuffs p={[cx, 0, -0.28]} />
+        <Sparkles f={f} p={[0.3, 0.35, 0.15]} n={18} spread={2.6} />
         <Rain f={f} n={10} />
-      </group>;
-    case 'tambakmalam':
+      </group>; }
+    case 'tambakmalam': {
+      const heave = 0.5 - 0.5 * Math.cos(lf * 0.116);
+      const heave2 = 0.5 - 0.5 * Math.cos(lf * 0.116 + 2.1);
       return <group>
         <Sky kind="night" /><PanBands />
         <Floor id="floor-garam-malam" draw={saltFloor('#d8dee6', '#5a6a7a', '#3d5a73')} />
-        <Sign text="GARAM PUTIH" p={[0.15, 2.08, -1.85]} w={1.3} h={0.46} bg={CREAM} fg={SLATE_D} />
+        <Sign text="GARAM PUTIH" p={[0, 2.14, -1.85]} w={0.98} h={0.4} bg={CREAM} fg={SLATE_D} />
         <C c={WOOD_D} p={[-0.52, 1.1, -1.88]} s={[0.045, 2.2, 0.045]} />
-        <C c={WOOD_D} p={[0.82, 1.1, -1.88]} s={[0.045, 2.2, 0.045]} />
+        <C c={WOOD_D} p={[0.52, 1.1, -1.88]} s={[0.045, 2.2, 0.045]} />
         <SaltMound p={[-1.8, 0, -0.9]} s={1.3} /><SaltMound p={[1.95, 0, -1.0]} s={1.1} />
-        <Sack p={[0.08, 0.36, 0.18]} s={1.12} />
-        <Rake p={[-1.3, 0.55, -0.2]} r={[0, 0, 0.55]} s={0.95} />
+        <Sack p={[-0.02, 0.34 + heave * 0.85, 0.12]} s={0.92} r={[0, 0, -0.08 + heave * 0.1]} />
+        <Bucket p={[0.92, 0.25 + heave2 * 0.8, -0.15]} s={0.72} r={[0, 0, Math.sin(lf * 0.2) * 0.1]} />
+        {Array.from({length: 14}, (_, i) => { const u = (lf * 0.022 + i / 14) % 1;
+          return <Glow key={i} c="#ffffff" p={[-0.7 + (i % 7) * 0.24 + Math.sin(lf * 0.1 + i) * 0.08,
+            0.5 + u * 1.7, 0.25 - (i % 3) * 0.14]} s={0.016 + Math.sin(u * Math.PI) * 0.014} />; })}
+        <Rake p={[-1.18, 0.52, -0.25]} r={[0, 0, 0.55]} s={0.9} />
         {/* string of night lamps */}
         <B c="#241726" p={[0, 3.05, -1.6]} s={[4.6, 0.025, 0.025]} />
         {[-1.9, -0.95, 0, 0.95, 1.9].map((x, i) =>
@@ -634,7 +736,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Cuffs p={[-0.45, 0, -0.23]} />
         <Sparkles f={f} p={[0.2, 0.3, 0.25]} n={18} spread={3.4} />
         <FgSacks />
-      </group>;
+      </group>; }
     default:
       return <group><Sky kind="rain" /><Floor id="floor-garam-hujan" draw={saltFloor('#efece2', '#8a97a5', '#7a9ab8')} /></group>;
   }
