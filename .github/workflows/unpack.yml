@@ -25,8 +25,8 @@ jobs:
           git config user.name "roti-raksasa-kit-upload"
           git config user.email "upload@local"
           git add -A
-          git reset -q .github/workflows/render-roti-raksasa.yml 2>/dev/null || true
-          git checkout -- .github/workflows/render-roti-raksasa.yml 2>/dev/null || true
+          git reset -q -- .github/workflows/ 2>/dev/null || true
+          git checkout -- .github/workflows/ 2>/dev/null || true
           git status --short | head -100
           git commit -m "Roti Raksasa KIT v1 (24_roti_raksasa)" || echo "nothing to commit"
           git push
