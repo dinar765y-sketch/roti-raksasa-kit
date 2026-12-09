@@ -64,8 +64,8 @@ export function stage(f: number): Stage {
       const [wx] = pathAt([[0, 0.95, -0.45], [Math.round(L * 0.3), 0.38, -0.4],
         [Math.round(L * 0.58), 0.38, -0.4], [Math.round(L * 0.8), 0.78, -0.45], [L, 0.78, -0.45]], lf);
       const [sx] = pathAt([[0, 1.0, -0.95], [Math.round(L * 0.35), 0.72, -0.85],
-        [Math.round(L * 0.7), 0.95, -0.9], [L, 0.95, -0.9]], lf);
-      const [kx] = pathAt([[0, -1.0, -0.95], [Math.round(L * 0.45), -0.82, -0.9], [L, -0.92, -0.95]], lf);
+        [Math.round(L * 0.7), 0.84, -0.9], [L, 0.84, -0.9]], lf);
+      const [kx] = pathAt([[0, -0.9, -0.95], [Math.round(L * 0.45), -0.72, -0.9], [L, -0.82, -0.95]], lf);
       P.push(
         {who: 'man', p: [mx, 0, -0.25], view: 'side', dir: 1, pace: 1.15,
           ...seq(lf, [[0, 'walk', 'grin'], [Math.round(L * 0.24), 'angkat', 'grin'],
@@ -86,18 +86,18 @@ export function stage(f: number): Stage {
       // (siram), mengaduk gelas besar-besar (aduk), lalu badan condong
       // mendekat berbisik; temannya terlonjak (bounce), dengar, shrug besar;
       // penjaga warung di belakang mengaduk panci + menuang.
-      const [ax] = pathAt([[0, -0.58, -0.3], [Math.round(L * 0.55), -0.34, -0.28], [L, -0.34, -0.28]], lf);
-      const [bx] = pathAt([[0, 0.62, -0.5], [Math.round(L * 0.6), 0.38, -0.42], [L, 0.38, -0.42]], lf);
+      const [ax] = pathAt([[0, -0.6, -0.26], [Math.round(L * 0.55), -0.4, -0.24], [L, -0.4, -0.24]], lf);
+      const [bx] = pathAt([[0, 0.66, -0.58], [Math.round(L * 0.6), 0.46, -0.55], [L, 0.46, -0.55]], lf);
       P.push(
-        {who: 'oldman', p: [ax, 0, -0.3], talk: lf > L * 0.55, pace: 1.1,
+        {who: 'oldman', p: [ax, 0, -0.25], talk: lf > L * 0.55, pace: 1.1,
           ...seq(lf, [[0, 'siram', 'worried'], [Math.round(L * 0.32), 'aduk', 'worried'],
             [Math.round(L * 0.58), 'dengar', 'worried'], [Math.round(L * 0.8), 'point', 'worried']]),
           gaze: [0.5, 1.0, -0.4]},
-        {who: 'kakek', p: [bx, 0, -0.45], pace: 1.1,
+        {who: 'kakek', p: [bx, 0, -0.56], pace: 1.1,
           ...seq(lf, [[0, 'aduk', 'happy'], [Math.round(L * 0.34), 'bounce', 'surprised'],
             [Math.round(L * 0.55), 'dengar', 'surprised'], [Math.round(L * 0.8), 'shrug', 'worried']]),
           gaze: [-0.5, 1.0, -0.3]},
-        {who: 'woman', p: [0.9, 0, -1.0], pace: 1.05,
+        {who: 'woman', p: [0.66, 0, -1.1], pace: 1.05,
           ...seq(lf, [[0, 'aduk', 'happy'], [Math.round(L * 0.5), 'siram', 'happy']]), bg: true});
       break; }
     case 'dermaga': {
@@ -126,7 +126,7 @@ export function stage(f: number): Stage {
         {who: 'shopper2', p: [0.42, 0, -0.55], pace: 1.1,
           ...seq(lf, [[0, 'dengar', 'worried'], [Math.round(L * 0.42), 'shrug', 'surprised'],
             [Math.round(L * 0.68), 'bounce', 'worried']]), gaze: [-0.45, 1.0, -0.3]},
-        {who: 'kakek', p: [0.8, 0, -0.95], pace: 1.05,
+        {who: 'kakek', p: [0.68, 0, -0.95], pace: 1.05,
           ...seq(lf, [[0, 'crouch', 'worried'], [Math.round(L * 0.55), 'tired', 'sad']]), bg: true});
       break; }
     case 'jalanpulang': {
@@ -207,8 +207,8 @@ export function stage(f: number): Stage {
         {who: 'oldman', p: [0.55, 0, -0.45], pace: 1.15,
           ...seq(lf, [[0, 'cheer', 'happy'], [Math.round(L * 0.45), 'angkat', 'happy'],
             [Math.round(L * 0.78), 'cheer', 'happy']]), gaze: [-0.42, 1.0, -0.25]},
-        {who: 'kakek', p: [0.82, 0, -0.9], act: 'bounce', expr: 'happy', pace: 1.15, bg: true},
-        {who: 'woman', p: [-0.85, 0, -0.9], act: 'cheer', expr: 'happy', pace: 1.1, bg: true});
+        {who: 'kakek', p: [0.62, 0, -0.95], act: 'bounce', expr: 'happy', pace: 1.15, bg: true},
+        {who: 'woman', p: [-0.62, 0, -0.95], act: 'cheer', expr: 'happy', pace: 1.1, bg: true});
       break; }
   }
   autoGaze(P, Mt);

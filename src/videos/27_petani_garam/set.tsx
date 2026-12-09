@@ -302,7 +302,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <SaltMound p={[-0.95, 0.08, -0.85]} s={0.55 + t * 0.45} />
         {(() => { const cx = px([[0, -0.8], [0.5, 0.15], [1, -0.8]], t), sw = Math.sin(lf * 0.2);
           return <><Rake p={[cx + 0.42 + sw * 0.16, 0.52, -0.32]} r={[0, 0, -0.55 + sw * 0.24]} s={0.9} />
-            <Caping p={[cx, 1.22, -0.48]} side /></>; })()}
+            <Caping p={[cx, 1.13, -0.48]} side /></>; })()}
         <Rain f={f} n={22} />
       </group>;
     case 'garuk': {
@@ -396,7 +396,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
       // Menuang + mengaduk + bisik: teko di tangan tetangga miring menuang
       // ke gelas di meja depan (aliran kopi terlihat), uap besar, meja
       // foreground mengisi band bawah; penjaga mengaduk panci di belakang.
-      const ax = px([[0, -0.58], [0.55, -0.34], [1, -0.34]], t);
+      const ax = px([[0, -0.6], [0.55, -0.4], [1, -0.4]], t);
       const pour = t < 0.32 ? Math.sin(cl01(t / 0.32) * Math.PI) : 0;
       const stir = t >= 0.32 && t < 0.58 ? Math.sin(lf * 0.42) * 0.09 : 0;
       return <group>
@@ -488,7 +488,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <B c="#97744a" p={[0, 0.06, -0.25]} s={[6.6, 0.12, 1.25]} r={[0, 0.1, 0]} />
         <B c={SALT_D} p={[-1.9, 0.05, 0.75]} s={[2.6, 0.1, 1.1]} />
         <B c={MUD} p={[2.0, 0.05, 0.8]} s={[2.6, 0.1, 1.15]} />
-        <group position={[0.95, 0, -1.25]} rotation={[0, 0, -0.04]}>
+        <group position={[0.68, 0, -1.25]} rotation={[0, 0, -0.04]}>
           <C c={WOOD_D} p={[0, 0.7, 0]} s={[0.045, 1.4, 0.045]} />
           <Sign text="PULANG" p={[0, 1.58, 0.03]} w={1.0} h={0.42} bg={SLATE} />
         </group>
@@ -499,7 +499,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <Glow c="#ffd98a" p={[-0.3, 0.85, 0.28]} s={0.13} />
         </group>
         <Rake p={[cx + 0.4, 0.66 + bob * 0.6, -0.02]} r={[0, 0, -0.3 + Math.sin(lf * 0.32) * 0.14]} s={0.82} />
-        <Chicken p={[cx - 0.52, 0.1, 0.26]} f={f} />
+        <Chicken p={[cx - 0.42, 0.1, 0.26]} f={f} />
         {Array.from({length: 6}, (_, i) => { const u = (lf * 0.05 + i / 6) % 1;
           return <Glow key={i} c="#bfe2f5" p={[cx - 0.15 + (i % 3) * 0.16, 0.06 + Math.sin(u * Math.PI) * 0.16, 0.18]} s={0.028} />; })}
         <Caping p={[cx, 1.16 + bob, -0.18]} side />
@@ -699,14 +699,14 @@ export const SetBefore: React.FC<P> = ({f}) => {
         {[[-1.05, 0.55], [0.75, 0.35], [1.3, -0.25], [-0.55, -0.75]].map(([x, z], i) => <group key={i} position={[x, 0.12, z]} scale={[0.75 + t * 0.55, 0.75 + t * 0.55, 0.75 + t * 0.55]}>
           <Cone c="#ffffff" p={[0, 0.16, 0]} s={[0.2, 0.36, 0.2]} r={[0, 0, 0.14]} />
           <Cone c="#dfe9f2" p={[0.17, 0.11, 0.06]} s={[0.14, 0.26, 0.14]} r={[0, 0, -0.2]} />
-          <Steam p={[0, 0.34, 0.05]} f={f + i * 7} big={0.85} />
+          <Steam p={[0, 0.34, 0.05]} f={f + i * 7} big={0.5} />
         </group>)}
         <SaltMound p={[1.55, 0, -1.0]} s={0.7 + t * 0.65} />
         <Rake p={[cx + 0.46 + (t >= 0.3 && t < 0.74 ? sw * 0.2 : 0), 0.56, -0.05]}
           r={[0, 0, -0.52 + (t >= 0.3 && t < 0.74 ? sw * 0.26 : 0)]} s={0.92} />
         {t >= 0.3 && t < 0.74 && Array.from({length: 8}, (_, i) => { const u = (lf * 0.032 + i / 8) % 1;
           return <Glow key={i} c="#ffffff" p={[cx + 0.6 + u * 0.7, 0.14 + Math.sin(u * Math.PI) * 0.44, 0.1 + (i % 3) * 0.09]} s={0.032} />; })}
-        <Sack p={[0.52, 0.32 + heave * (0.62 + Math.sin(lf * 0.116) * 0.14), 0.3]} s={0.88} r={[0, 0, -0.08]} />
+        <Sack p={[0.36, 0.32 + heave * (0.62 + Math.sin(lf * 0.116) * 0.14), 0.3]} s={0.8} r={[0, 0, -0.08]} />
         <Caping p={[cx, t < 0.3 ? 0.98 : 1.12, -0.28]} side={t >= 0.3} />
         <Cuffs p={[cx, 0, -0.28]} />
         <Sparkles f={f} p={[0.3, 0.35, 0.15]} n={18} spread={2.6} />
@@ -722,7 +722,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <C c={WOOD_D} p={[-0.52, 1.1, -1.88]} s={[0.045, 2.2, 0.045]} />
         <C c={WOOD_D} p={[0.52, 1.1, -1.88]} s={[0.045, 2.2, 0.045]} />
         <SaltMound p={[-1.8, 0, -0.9]} s={1.3} /><SaltMound p={[1.95, 0, -1.0]} s={1.1} />
-        <Sack p={[-0.02, 0.34 + heave * 0.85, 0.12]} s={0.92} r={[0, 0, -0.08 + heave * 0.1]} />
+        <Sack p={[0.02, 0.34 + heave * 0.78, 0.05]} s={0.82} r={[0, 0, -0.08 + heave * 0.1]} />
         <Bucket p={[0.92, 0.25 + heave2 * 0.8, -0.15]} s={0.72} r={[0, 0, Math.sin(lf * 0.2) * 0.1]} />
         {Array.from({length: 14}, (_, i) => { const u = (lf * 0.022 + i / 14) % 1;
           return <Glow key={i} c="#ffffff" p={[-0.7 + (i % 7) * 0.24 + Math.sin(lf * 0.1 + i) * 0.08,

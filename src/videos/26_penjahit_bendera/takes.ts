@@ -11,7 +11,7 @@ export const PROPS: Props = {
   lubang: [[0, 1.12, -0.65], [0.79, 0.74, 0.1]],// flag hole insert (enlarged)
 };
 export const TAKES: Take[] = [
-  {name: 'bengkelukur', why: 'HOOK: tailor crouch-measures giant red cloth on workshop floor', keys: [K(R.bengkelukur, 'pos:0,0.74,-0.2,0.78', 'FS', -14, 5, 42, {push: 1.16, track: 2})]},
+  {name: 'bengkelukur', why: 'HOOK: tailor crouch-measures giant red cloth on workshop floor', keys: [K(R.bengkelukur, 'oldman', 'WS', -14, 5, 42, {push: 1.16, track: 2})]},
   {name: 'insertpola', why: 'INSERT pattern: flag 12x8 m, cloth from whole village', keys: [K(R.insertpola, 'prop:pola', 'FS', -8, 8, 40, {push: 1.14})]},
   {name: 'pasarkain', why: 'question: cloth market rolls, vendor hawks', keys: [K(R.pasarkain, ['oldman', 'shopper2'], 'MCU', 12, 3, 42, {push: 1.2, track: 3})]},
   {name: 'labelharga', why: 'INSERT price tag on red roll', keys: [K(R.labelharga, 'prop:label', 'FS', 8, 8, 40, {push: 1.14})]},
@@ -24,11 +24,11 @@ export const TAKES: Take[] = [
     K(R.balaidesa, 'oldman', 'MS', 12, 7, 42, {push: 1.18, track: 3}),
     K(mid(R.balaidesa, R.insertlubang, 0.62), 'oldman', 'MCU', -14, 5, 40, {move: 'arc', lead: 0.3, dur: 0.8, push: 1.18})]},
   {name: 'insertlubang', why: 'INSERT shirt-sized hole in flag middle', keys: [K(R.insertlubang, 'prop:lubang', 'FS', -8, 8, 40, {push: 1.14})]},
-  {name: 'bengkelmalam', why: 'night workshop: cranking big sewing machine', keys: [K(R.bengkelmalam, 'pos:-0.15,0.8,-0.3,0.9', 'FS', 14, 5, 42, {push: 1.16})]},
+  {name: 'bengkelmalam', why: 'night workshop: cranking big sewing machine', keys: [K(R.bengkelmalam, 'pos:-0.2,0.75,-0.3,0.72', 'FS', 14, 5, 42, {push: 1.16})]},
   {name: 'fajarluar', why: 'dawn yard: rooster crows, he listens and waves', keys: [K(R.fajarluar, 'oldman', 'MS', -12, 5, 42, {push: 1.18})]},
   {name: 'kamarlemari', why: 'Nah: wardrobe, late wife floral dress lifted; arc', keys: [
     K(R.kamarlemari, 'oldman', 'MS', 12, 5, 42, {push: 1.1}),
-    K(mid(R.kamarlemari, R.jahitbunga, 0.58), 'oldman', 'MCU', -14, 4, 40, {move: 'arc', lead: 0.3, dur: 0.8, push: 1.1})]},
+    K(mid(R.kamarlemari, R.jahitbunga, 0.58), 'oldman', 'MCU', -14, 4, 40, {move: 'arc', lead: 0.3, dur: 0.8, push: 1.02})]},
   {name: 'jahitbunga', why: 'close: floral piece sewn between red and white', keys: [K(R.jahitbunga, 'pos:-0.15,0.82,-0.3,0.9', 'FS', -14, 5, 42, {push: 1.16})]},
   {name: 'jalanbentang', why: 'foreground villagers heave giant flag edge, FS people big, flag = scale', keys: [K(R.jalanbentang, ['oldman', 'kid'], 'FS', -14, 6, 42, {push: 1.18, track: 2})]},
   {name: 'tiangkerek', why: 'hauling flagpole rope, low angle effort', keys: [K(R.tiangkerek, ['oldman', 'kid'], 'MS', 16, 6, 42, {push: 1.22})]},

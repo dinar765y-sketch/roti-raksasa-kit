@@ -35,8 +35,8 @@ export function stage(f: number): Stage {
       // body presses forward on the down-stroke (syncs dough squash + flour burst in set),
       // then throws arms up dreaming of the trophy.
       const down = 0.5 - 0.5 * Math.sin((lf % 24) / 24 * Math.PI * 2 - 1.0);
-      P.push({who: 'koordinator', p: [lf < 108 ? -0.6 + 0.13 * down : -0.5, 0, -0.05], view: 'side', dir: 1,
-        ...seq(lf, [[0, 'dig', 'grin'], [108, 'cheer', 'grin']]), sweat: lf < 108, gaze: [0.1, 0.85, -0.45]});
+      P.push({who: 'koordinator', p: [lf < 108 ? -0.82 + 0.2 * down : -0.62, 0, 0.02], view: 'side', dir: 1,
+        ...seq(lf, [[0, 'dig', 'grin'], [108, 'cheer', 'grin']]), sweat: lf < 108, gaze: [-0.15, 0.7, 0.1]});
       break;
     case 'pasar':
       // Flour market: lifts a full sack; vendor hawks behind.
@@ -52,20 +52,23 @@ export function stage(f: number): Stage {
       break; }
     case 'giling':
       // Mill: pushes the great grinding wheel round.
-      P.push({who: 'koordinator', p: [-0.62, 0, -0.15], view: 'side', dir: 1, act: 'putar_jam', expr: 'tired', sweat: true, pace: 1.1}); // both hands circle the crank (set draws crank+wheel synced)
+      const ph = (lf % 36) / 36 * Math.PI * 2;
+      P.push({who: 'koordinator', p: [-0.66 + 0.08 * Math.sin(ph), 0, -0.02], view: 'side', dir: 1, act: 'putar_jam', expr: 'tired', sweat: true, pace: 1.2}); // body rocks into each crank turn; set syncs crank centre to hands
       break;
     case 'ragi':
       // Pours double yeast from a big jar into the dough (siram = pouring).
-      P.push({who: 'koordinator', p: [-0.58, 0, -0.18], view: 'side', dir: 1, ...seq(lf, [[0, 'siram', 'grin'], [42, 'aduk', 'grin']]), gaze: [0.3, 0.85, -0.2]});
+      P.push({who: 'koordinator', p: [-0.6 + 0.09 * Math.sin(lf * 0.21), 0, -0.05], view: 'side', dir: 1, ...seq(lf, [[0, 'siram', 'grin'], [42, 'aduk', 'grin']]), sweat: lf >= 42, gaze: [0.15, 0.9, -0.1]});
       break;
     case 'loyang': {
       // Pushes the door-sized tray into the brick oven.
       const [cx] = pathAt([[0, -1.15, -0.15], [s.len, -0.2, -0.15]], lf);
-      P.push({who: 'koordinator', p: [cx, 0, -0.15], view: 'side', dir: 1, act: 'push', expr: 'tired', sweat: true, pace: 1.05});
+      P.push({who: 'koordinator', p: [cx, 0, -0.15], view: 'side', dir: 1, act: 'push', expr: 'tired', sweat: true, pace: 1.3});
       break; }
     case 'oven':
       // Crouches peeking through the oven slit at the fire.
-      P.push({who: 'koordinator', p: [-0.42, 0, -0.1], view: 'side', dir: 1, ...seq(lf, [[0, 'crouch', 'surprised'], [Math.round(s.len * 0.6), 'bounce', 'surprised']]), gaze: [0.7, 0.8, -0.5]});
+      const recoil = lf < 26 ? 0 : Math.min(1, (lf - 26) / 10);
+      P.push({who: 'koordinator', p: [-0.35 - recoil * 0.42 + (lf >= 44 ? Math.sin((lf - 44) * 0.5) * 0.05 : 0), 0, 0.0], view: 'side', dir: 1,
+        ...seq(lf, [[0, 'crouch', 'surprised'], [26, 'bounce', 'surprised']]), sweat: lf >= 26, gaze: [0.7, 0.8, -0.5]});
       break;
     case 'sembul':
       // Dough swells out of the oven and fills the shop; he shoves it back.
@@ -90,8 +93,8 @@ export function stage(f: number): Stage {
       break; }
     case 'juri':
       // The contest judge can only stare at the loaf blocking the road.
-      P.push({who: 'banker', p: [-0.28, 0, -0.28], ...seq(lf, [[0, 'present', 'surprised'], [Math.round(s.len * 0.55), 'point', 'surprised']]), gaze: [0.8, 1.3, -0.6]},
-        {who: 'koordinator', p: [0.45, 0, -0.68], ...seq(lf, [[0, 'shrug', 'worried'], [Math.round(s.len * 0.6), 'slump', 'sad']]), gaze: [-0.28, 1.0, -0.28]});
+      P.push({who: 'banker', p: [-0.2 - Math.min(1, lf / 18) * 0.3, 0, -0.2], ...seq(lf, [[0, 'bounce', 'surprised'], [Math.round(s.len * 0.5), 'point', 'surprised']]), gaze: [0.8, 1.3, -0.6]},
+        {who: 'koordinator', p: [0.42 + Math.sin(lf * 0.16) * 0.06, 0, -0.6], ...seq(lf, [[0, 'shrug', 'worried'], [Math.round(s.len * 0.6), 'slump', 'sad']]), gaze: [-0.4, 1.0, -0.2]});
       break;
     case 'terjepit':
       // Nah: the loaf is wedged in the shop door, far too big to get out.
@@ -111,7 +114,7 @@ export function stage(f: number): Stage {
       break; }
     case 'dalamroti':
       // Inside the warm loaf: neighbours sit tasting bread like at home.
-      P.push({who: 'grandma', p: [-0.48, 0, -0.25], view: 'side', dir: 1, act: 'cicip', expr: 'happy', gaze: [0.2, 0.9, -0.2]},
+      P.push({who: 'grandma', p: [-0.48 + Math.sin(lf * 0.18) * 0.05, 0, -0.25], view: 'side', dir: 1, act: 'cicip', expr: 'happy', gaze: [0.2, 0.9, -0.2]},
         {who: 'kid', p: [0.1, 0, -0.3], ...seq(lf, [[0, 'cicip', 'grin'], [44, 'cheer', 'grin']])},
         {who: 'koordinator', p: [0.66, 0, -0.25], view: 'side', dir: -1, ...seq(lf, [[0, 'angkat', 'proud'], [48, 'serah', 'grin']]), gaze: [-0.4, 0.9, -0.35]},
         {who: 'woman', p: [0.85, 0, -0.7], act: 'cicip', expr: 'happy', bg: true});
@@ -119,19 +122,19 @@ export function stage(f: number): Stage {
     case 'alun':
       // Village square: judge refuses, trophy goes to another contestant, baker slumps.
       P.push({who: 'banker', p: [-0.78, 0, -0.45], act: 'tolak', expr: 'worried', gaze: [0.85, 1.0, -0.25]},
-        {who: 'youngman', p: [0.08, 0, -0.55], act: 'cheer', expr: 'grin'},
-        {who: 'koordinator', p: [0.88, 0, -0.22], act: 'slump', expr: 'sad'});
+        {who: 'youngman', p: [0.08, 0, -0.45], ...seq(lf, [[0, 'bounce', 'grin'], [40, 'cheer', 'grin']])},
+        {who: 'koordinator', p: [0.88 + Math.sin(lf * 0.12) * 0.05, 0, -0.22], act: 'slump', expr: 'sad'});
       break;
     case 'antri':
       // But the shop is full of new customers queueing; he hands out slices.
       P.push({who: 'koordinator', p: [-0.72, 0, -0.22], view: 'side', dir: 1, act: 'serah', expr: 'grin', gaze: [0.2, 1.0, -0.3]},
         {who: 'shopper', p: [0.18, 0, -0.32], ...seq(lf, [[0, 'present', 'happy'], [Math.round(s.len * 0.55), 'bounce', 'grin']]), gaze: [-0.72, 1.0, -0.22]},
-        {who: 'woman', p: [1.05 - u * 0.35, 0, -0.62], view: 'side', dir: -1, act: 'walk', expr: 'happy', pace: 0.9, bg: true},
-        {who: 'kid', p: [1.25 - u * 0.3, 0, -0.95], act: 'bounce', expr: 'grin', bg: true});
+        {who: 'woman', p: [1.25 - u * 0.55, 0, -0.55], view: 'side', dir: -1, act: 'walk', expr: 'happy', pace: 1.15, bg: true},
+        {who: 'kid', p: [1.45 - u * 0.5, 0, -0.9], act: 'bounce', expr: 'grin', bg: true});
       break;
     case 'pesta':
       // Night bread party at the shop: everyone cheers.
-      P.push({who: 'koordinator', p: [-0.5, 0, -0.18], ...seq(lf, [[0, 'cheer', 'grin'], [55, 'angkat', 'grin']])},
+      P.push({who: 'koordinator', p: [-0.5 + Math.sin(lf * 0.22) * 0.07, 0, -0.18], ...seq(lf, [[0, 'cheer', 'grin'], [55, 'angkat', 'grin']])},
         {who: 'grandma', p: [0.32, 0, -0.42], ...seq(lf, [[0, 'cicip', 'happy'], [48, 'cheer', 'happy']])},
         {who: 'woman', p: [0.8, 0, -0.62], act: 'cheer', expr: 'happy', bg: true},
         {who: 'shopper', p: [-0.95, 0, -0.62], act: 'cicip', expr: 'grin', bg: true},

@@ -15,13 +15,13 @@ export const TAKES: Take[] = [
   {name: 'tambakhujan', why: 'HOOK: heaving white salt sack in pouring rain', keys: [K(R.tambakhujan, 'man', 'MS', -14, 5, 42, {push: 1.20, track: 3})]},
   {name: 'kristal', why: 'INSERT salt crystal ECU, rain drops', keys: [K(R.kristal, 'prop:kristal', 'MCU', -8, 8, 40, {push: 1.17})]},
   {name: 'aerial', why: 'scale: aerial white pan among brown pans, high angle', keys: [K(R.aerial, ['man', 'oldman'], 'WS', -16, 22, 46, {push: 1.17, track: 3})]},
-  {name: 'garuk', why: 'raking salt with big wooden rake, torso twist', keys: [K(R.garuk, 'man', 'MS', 14, 6, 42, {push: 1.20})]},
+  {name: 'garuk', why: 'raking salt with big wooden rake, torso twist, advancing along pan', keys: [K(R.garuk, 'man', 'MS', 14, 6, 42, {push: 1.15, track: 3})]},
   {name: 'gudang', why: 'carrying sack into salt warehouse to the scale', keys: [K(R.gudang, 'man', 'MS', -12, 5, 42, {push: 1.20, track: 3})]},
   {name: 'pasar', why: 'RESTAGE: traders physically scramble — run in, sack heaved high, handed over, winner lifts+cheers', keys: [K(R.pasar, ['man', 'woman'], 'MS', 12, 3, 42, {push: 1.15})]},
   {name: 'warung', why: 'RESTAGE: pouring coffee + big stirring while whispering the accusation, keeper stirring behind', keys: [K(R.warung, ['oldman', 'kakek'], 'MCU', -12, 3, 40, {push: 1.15})]},
   {name: 'dermaga', why: 'night dock: three neighbours crouch and spy', keys: [K(R.dermaga, ['oldman', 'shopper2', 'kakek'], 'MS', 14, 6, 42, {push: 1.17})]},
   {name: 'perahu', why: 'behind the boat: empty dock, shrug', keys: [K(R.perahu, ['oldman', 'shopper2'], 'MCU', -14, 5, 40, {push: 1.17})]},
-  {name: 'jalanpulang', why: 'journey: walking home along the bund in rain', keys: [K(R.jalanpulang, 'man', 'MS', 12, 6, 42, {push: 1.20, track: 3})]},
+  {name: 'jalanpulang', why: 'journey: walking home along the bund in rain, rake in hand, chicken chasing', keys: [K(R.jalanpulang, 'man', 'MS', 12, 6, 42, {push: 1.15, track: 3})]},
   {name: 'dalamrumah', why: 'inside: dinner then asleep at the table', keys: [K(R.dalamrumah, 'man', 'MS', -12, 5, 40, {push: 1.17})]},
   {name: 'sumurtua', why: 'Nah: pulling open the old well door', keys: [K(R.sumurtua, 'prop:sumur', 'MS', 14, 5, 42, {push: 1.20})]},
   {name: 'fotoayah', why: 'INSERT father photo, the inheritance', keys: [K(R.fotoayah, 'prop:fotoayah', 'MCU', 8, 8, 40, {push: 1.17})]},
@@ -32,7 +32,7 @@ export const TAKES: Take[] = [
   {name: 'petak', why: 'RESTAGE: crouch, rake sparkling crystal (mound grows), heave full sack', keys: [K(R.petak, 'man', 'MS', 10, 8, 40, {push: 1.16, track: 3})]},
   {name: 'tambakmalam', why: 'RESTAGE outcome: sack heaved high + cheer, neighbours lift bucket, salt flies; arc', keys: [
     K(R.tambakmalam, ['man', 'oldman'], 'MS', -14, 6, 42, {push: 1.17}),
-    K(mid(R.tambakmalam, R.tambakmalam + 4.5, 0.58), 'man', 'MCU', 14, 4, 40, {move: 'arc', lead: 0.3, dur: 0.8, push: 1.22})]},
+    K(mid(R.tambakmalam, R.tambakmalam + 4.5, 0.58), ['man', 'oldman'], 'MS', 14, 4, 40, {move: 'arc', lead: 0.3, dur: 0.8, push: 1.14})]},
 ];
 /** every join is a cross-dissolve starting at the incoming shot's first frame */
 export const DISSOLVES = [R.kristal, R.aerial, R.garuk, R.gudang, R.pasar, R.warung, R.dermaga, R.perahu, R.jalanpulang, R.dalamrumah, R.sumurtua, R.fotoayah, R.pantai, R.dalamsumur, R.pintusumur, R.aliran, R.petak, R.tambakmalam];

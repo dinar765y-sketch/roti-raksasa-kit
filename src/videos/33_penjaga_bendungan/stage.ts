@@ -35,8 +35,8 @@ export function stage(f: number): Stage {
       break;
     case 'gerbanggembok':
       // Pull rantai gembok dua tangan badan mundur, lalu panjat pagar samping.
-      P.push({who: 'kakek', p: [-0.35, 0, -0.1], view: 'side', dir: 1,
-        ...seq(lf, [[0, 'pull', 'tired'], [Math.round(s.len * 0.55), 'panjat', 'proud']]),
+      P.push({who: 'kakek', p: [-0.05, 0, -0.1], view: 'side', dir: 1,
+        ...seq(lf, [[0, 'pull', 'tired'], [Math.round(s.len * 0.4), 'panjat', 'proud']]),
         sweat: true, gaze: [0.55, 1.15, -0.6]});
       break;
     case 'laritanggul': {
@@ -58,7 +58,7 @@ export function stage(f: number): Stage {
       break;
     case 'lonceng':
       // Pull tali lonceng dua tangan badan menggantung, lonceng berayun.
-      P.push({who: 'kakek', p: [-0.3, 0, -0.1], view: 'side', dir: 1,
+      P.push({who: 'kakek', p: [-0.1, 0, -0.1], view: 'side', dir: 1,
         ...seq(lf, [[0, 'pull', 'worried'], [Math.round(s.len * 0.5), 'pull', 'proud']]),
         sweat: true, gaze: [0.45, 2.3, -0.65]});
       break;
@@ -124,15 +124,15 @@ export function stage(f: number): Stage {
       P.push({who: 'woman', p: [wx, 0, -0.35], view: 'side', dir: 1, act: 'walk', expr: 'happy', pace: 0.95},
         {who: 'man', p: [wx - 0.62, 0, -0.7], view: 'side', dir: 1, act: 'walk', expr: 'happy', pace: 0.95, bg: true},
         {who: 'kid', p: [wx + 0.5, 0, -0.15], act: 'bounce', expr: 'grin'},
-        {who: 'kakek', p: [0.95, 0, -0.2],
+        {who: 'kakek', p: [0.72, 0, -0.2],
           ...seq(lf, [[0, 'dengar', 'surprised'], [Math.round(s.len * 0.4), 'wave', 'grin']]),
           gaze: [-0.6, 1.0, -0.35]});
       break; }
     case 'putarbersama':
       // Finale pagi: kakek + warga push roda merah bersama seirama, anak cheer.
       P.push({who: 'kakek', p: [-0.75, 0, -0.05], view: 'side', dir: 1, act: 'push', expr: 'grin', gaze: [0.5, 1.3, -0.55]},
-        {who: 'man', p: [-0.15, 0, -0.5], view: 'side', dir: 1, act: 'push', expr: 'happy', bg: true, gaze: [0.7, 1.2, -0.7]},
-        {who: 'woman', p: [0.42, 0, -0.75], view: 'side', dir: 1, act: 'push', expr: 'happy', bg: true, gaze: [0.8, 1.1, -0.8]},
+        {who: 'man', p: [-0.15, 0, -0.22], view: 'side', dir: 1, act: 'push', expr: 'happy', bg: true, gaze: [0.7, 1.2, -0.7]},
+        {who: 'woman', p: [0.42, 0, -0.32], view: 'side', dir: 1, act: 'push', expr: 'happy', bg: true, gaze: [0.8, 1.1, -0.8]},
         {who: 'kid', p: [1.05, 0, 0.05], act: 'cheer', expr: 'grin', gaze: [0.4, 1.6, -0.6]});
       break;
   }

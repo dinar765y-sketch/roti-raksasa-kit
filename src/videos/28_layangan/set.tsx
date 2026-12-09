@@ -323,13 +323,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Floor id="floor-akar" draw={dirtPath('#8a6a48', '#5a4028')} />
         <Beringin p={[0.85, 0, -1.35]} s={1.02} f={f} />
         {/* rope knot tied on the trunk + rope rising to the kite */}
-        <Tor c={CREAM} p={[0.55, 1.38, -0.78]} s={0.3} r={[0.3, 0.2, 0]} />
-        <Tor c="#e8d9b0" p={[0.55, 1.2, -0.76]} s={0.27} r={[-0.2, -0.15, 0]} />
-        <Rope a={[-0.18 + Math.sin(lf * 0.16) * 0.09, 0.88, -0.12]} b={[0.55, 1.4, -0.8]} w={0.03} />
-        <Rope a={[0.55, 1.5, -0.8]} b={[-0.65 + Math.sin(lf * 0.06) * 0.3, 3.35, -2.3]} w={0.03} />
+        <Tor c={CREAM} p={[0.38, 1.58, -0.85]} s={0.26} r={[0.3, 0.2, 0]} />
+        <Tor c="#e8d9b0" p={[0.38, 1.42, -0.83]} s={0.23} r={[-0.2, -0.15, 0]} />
+        <Rope a={[-0.15 + Math.sin(lf * 0.16) * 0.09, 0.72, -0.12]} b={[0.38, 1.5, -0.84]} w={0.03} />
+        <Rope a={[0.38, 1.66, -0.86]} b={[-0.65 + Math.sin(lf * 0.06) * 0.3, 3.35, -2.3]} w={0.03} />
         <Kite p={[-0.85 + Math.sin(lf * 0.06) * 0.35, 3.62 + Math.sin(lf * 0.1) * 0.12, -2.45]} s={0.52} f={f} tail={5} />
-        <Sign text="3 TAHUN|TERBANG" p={[-0.62, 1.72, -1.7]} w={0.72} h={0.54} bg={JINGGA_D} r={[0, 0, -0.03]} />
-        <C c="#5a4028" p={[-0.62, 0.72, -1.73]} s={[0.045, 1.45, 0.045]} />
+        <Sign text="3 TAHUN|TERBANG" p={[-0.32, 1.88, -1.7]} w={0.66} h={0.5} bg={JINGGA_D} r={[0, 0, -0.03]} />
+        <C c="#5a4028" p={[-0.32, 0.85, -1.73]} s={[0.045, 1.6, 0.045]} />
         <Tree p={[-2.5, 0, -1.5]} s={0.95} />
         <Gulungan p={[-1.25, 0.24, 0.35]} s={1.1} />
         <KakekProps p={[-0.5 + Math.sin(lf * 0.16) * 0.09, 1.13, -0.18]} />
@@ -468,7 +468,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <C c="#5a4028" p={[0, 0.65, 0]} s={[0.045, 1.3, 0.045]} />
           <Sign text="BUKIT|ANGIN" p={[0, 1.5, 0.03]} w={0.72} h={0.56} bg={UNGU_D} />
         </group>
-        {(() => { const up = Math.min(1, t * 1.45), ky = 1.55 + up * 1.95, kx = 0.75 + up * 0.45 + Math.sin(lf * 0.08) * 0.22;
+        {(() => { const up = Math.min(1, t * 1.45), ky = 1.3 + up * 1.0, kx = 0.5 + up * 0.28 + Math.sin(lf * 0.08) * 0.2;
           const back = Math.min(1, t * 1.5);
           return <group>
             <Rope a={[-0.15 - back * 0.55 + 0.38, 1.0, -0.12]} b={[kx - 0.1, ky - 0.5, -1.95]} w={0.028} />
@@ -712,9 +712,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
           <B c={MERAH} p={[0.32, 2.98 + Math.sin(f * 0.09) * 0.03, 0]} s={[0.64, 0.22, 0.03]} r={[0, Math.sin(f * 0.07) * 0.18, 0]} />
           <B c="#ffffff" p={[0.32, 2.76 + Math.sin(f * 0.09 + 0.5) * 0.03, 0]} s={[0.64, 0.22, 0.03]} r={[0, Math.sin(f * 0.07 + 0.4) * 0.18, 0]} />
         </group>
-        <Sign text="LAPANGAN|DESA" p={[0.25, 2.25, -1.95]} w={0.92} h={0.66} bg={JINGGA_D} />
-        <C c="#5a4028" p={[-0.12, 1.2, -1.98]} s={[0.04, 2.4, 0.04]} />
-        <C c="#5a4028" p={[0.62, 1.2, -1.98]} s={[0.04, 2.4, 0.04]} />
+        <Sign text="LAPANGAN|DESA" p={[0.45, 2.25, -1.95]} w={0.82} h={0.62} bg={JINGGA_D} />
+        <C c="#5a4028" p={[0.02, 1.2, -2.0]} s={[0.04, 2.4, 0.04]} />
+        <C c="#5a4028" p={[0.88, 1.2, -2.0]} s={[0.04, 2.4, 0.04]} />
         <Tree p={[-2.65, 0, -1.6]} s={1.05} /><Tree p={[2.85, 0, -1.7]} s={0.95} />
         <Kite p={[1.0 + Math.sin(lf * 0.07) * 0.4, 3.55 + Math.sin(lf * 0.1) * 0.16, -2.55]} s={0.52} f={f} tail={6} />
         <Koper p={[cx + 0.46, t < 0.48 ? 0.46 + bob * 1.6 : 0.42 + Math.abs(Math.sin((lf - 61) * 0.22)) * 0.14 * Math.max(0, 1 - (t - 0.48) * 2.2), 0.05]} s={0.88} r={[0, 0, t < 0.48 ? Math.sin(lf * 0.16) * 0.09 : 0.06]} />
@@ -733,7 +733,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
         <Tor c={CREAM} p={[1.35, 1.75, -1.1]} s={0.24} r={[0.3, 0.2, 0]} />
         <Tree p={[-2.65, 0, -1.6]} s={0.95} />
         <Gulungan p={[-1.75, 0.24, 0.3]} s={1.1} />
-        <KakekProps p={[-0.98 + Math.sin(lf * 0.17) * 0.11, 1.13, -0.18]} side />
+        <KakekProps p={[-0.98 + Math.sin(lf * 0.17) * 0.11, 1.13, -0.18]} />
         <Leaves f={f} n={8} />
         <FgProps />
       </group>;
@@ -759,7 +759,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
       return <group>
         <Tex id="wall-bengkel-senja" p={[0, 2.05, -1.95]} s={[8.4, 4.1]} draw={wallPaint('#e8cfae', '#b87a4a', '#7a5230')} />
         <Floor id="floor-papan-bengkel" draw={planks('#b8845a', '#9a6a42')} />
-        <Sign text="PULANG" p={[0.05, 2.1, -1.8]} w={0.95} h={0.46} bg={JINGGA_D} r={[0, 0, -0.03]} />
+        <Sign text="PULANG" p={[0.42, 2.12, -1.8]} w={0.88} h={0.44} bg={JINGGA_D} r={[0, 0, -0.03]} />
         <WindowUnit p={[-2.05, 2.0, -1.86]} w={1.1} h={1.4} curtain={UNGU} senja />
         <group position={[2.1, 0, -1.5]}>
           {[0.5, 1.2, 1.9].map((y, i) => <B key={i} c="#7a4a22" p={[0, y, 0]} s={[1.4, 0.07, 0.5]} />)}
@@ -769,8 +769,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
         {/* giant kite leaning on the wall, big spool between father and son */}
         {(() => { const up = t < 0.42 ? Math.sin(Math.min(1, t / 0.42) * Math.PI * 0.72) : Math.max(0, 0.82 - (t - 0.42) * 1.5);
           return <group>
-            <Kite p={[-1.25 + up * 0.55, 1.3 + up * 0.95, -1.05]} s={0.74} f={f} r={0.1 - up * 0.16} tail={5} />
-            <Rope a={[-0.85 + up * 0.5, 0.95 + up * 0.85, -0.95]} b={[0.0, 0.98, -0.45]} w={0.026} />
+            <Kite p={[-1.05 + up * 0.42, 1.28 + up * 0.62, -1.05]} s={0.68} f={f} r={0.1 - up * 0.16} tail={5} />
+            <Rope a={[-0.72 + up * 0.4, 0.95 + up * 0.55, -0.95]} b={[0.0, 0.98, -0.45]} w={0.026} />
           </group>; })()}
         <group position={[0.05, 0, -0.55]}>
           <B c="#8a5a2e" p={[0, 0.6, 0]} s={[1.5, 0.09, 0.8]} />
@@ -781,8 +781,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
             <B c="#5a3616" p={[0, 0, 0]} s={[0.055, 0.52, 0.04]} />
             <Glow c={MERAH} p={[0.26, 0, 0.03]} s={0.055} /><Glow c={KUNING} p={[-0.26, 0, 0.03]} s={0.055} />
           </group>
-          <C c={TEAL} p={[-0.55, 0.75, 0.22]} s={[0.1, 0.2, 0.1]} />
-          <Steam p={[-0.55, 0.9, 0.25]} f={f} big={0.6} />
+          <C c={TEAL} p={[0.58, 0.75, 0.22]} s={[0.09, 0.18, 0.09]} />
+          <Steam p={[0.58, 0.9, 0.25]} f={f} big={0.5} />
         </group>
                 <LampHang p={[0.9, 3.08, -0.7]} f={f} c={JINGGA_D} />
         <Koper p={[1.55, 0.44, 0.05]} s={0.9} />

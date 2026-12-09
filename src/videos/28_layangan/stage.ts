@@ -171,10 +171,10 @@ export function stage(f: number): Stage {
       // Whole line HAULS in rhythm: bodies rock back together on the rope (positions
       // oscillate), kid bounces between pulls, kite sinks toward them (set.tsx).
       const rock = Math.sin(lf * 0.17) * 0.11, rock2 = Math.sin(lf * 0.17 + 0.5) * 0.11;
-      P.push({who: 'kakek', p: [-0.98 + rock, 0, -0.2], view: 'side', dir: 1, act: 'pull', expr: 'proud', gaze: [1.2, 1.9, -0.9]},
-        {who: 'rudi', p: [-0.18 + rock2, 0, -0.35], view: 'side', dir: 1, act: 'pull', expr: 'grin', gaze: [1.2, 1.9, -0.9], seed: 0.35},
+      P.push({who: 'kakek', p: [-0.98 + rock, 0, -0.2], dir: 1, act: 'pull', expr: 'proud', gaze: [1.2, 1.9, -0.9]},
+        {who: 'rudi', p: [-0.18 + rock2, 0, -0.35], dir: 1, act: 'pull', expr: 'grin', gaze: [1.2, 1.9, -0.9], seed: 0.35},
         {who: 'shopper2', p: [0.22 + rock, 0, -0.95], view: 'side', dir: 1, act: 'pull', expr: 'happy', bg: true, seed: 0.7},
-        {who: 'kid', p: [-1.12 + rock2, 0, -0.68], view: 'side', dir: 1,
+        {who: 'kid', p: [-1.35 + rock2, 0, -0.5], view: 'side', dir: 1,
           ...seq(lf, [[0, 'pull', 'grin'], [Math.round(s.len * 0.6), 'bounce', 'grin']]), bg: true, seed: 0.15});
       break; }
     case 'turun': {

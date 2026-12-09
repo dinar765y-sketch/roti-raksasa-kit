@@ -29,12 +29,12 @@ export function stage(f: number): Stage {
     case 'pasarkain': {
       // He strides through the market, stops and refuses the price with both palms
       // (tolak); vendor hawks overhead (jaja), a shopper crosses behind.
-      const [cx] = pathAt([[0, -1.35, -0.05], [Math.round(s.len * 0.55), -0.25, -0.05], [s.len, -0.1, -0.05]], lf);
+      const [cx] = pathAt([[0, -1.35, 0.2], [Math.round(s.len * 0.55), -0.25, 0.2], [s.len, -0.1, 0.2]], lf);
       const [bx] = pathAt([[0, 1.7, -1.45], [s.len, -1.8, -1.45]], lf);
-      P.push({who: 'oldman', p: [cx, 0, -0.05], view: 'side', dir: 1,
+      P.push({who: 'oldman', p: [cx, 0, 0.2], view: 'side', dir: 1,
           ...seq(lf, [[0, 'walk', 'worried'], [Math.round(s.len * 0.58), 'tolak', 'surprised']]),
           pace: 1.35, gaze: [0.95, 1.0, -0.7]},
-        {who: 'shopper2', p: [0.95, 0, -0.7], act: 'jaja', expr: 'grin', gaze: [-0.4, 1.0, -0.1]},
+        {who: 'shopper2', p: [0.95, 0, -0.35], act: 'jaja', expr: 'grin', gaze: [-0.4, 1.0, -0.1]},
         {who: 'youngwoman', p: [bx, 0, -1.45], view: 'side', dir: -1, act: 'walk', expr: 'happy', pace: 1.2, bg: true});
       break; }
     case 'labelharga':
@@ -49,35 +49,35 @@ export function stage(f: number): Stage {
     case 'teraswarga':
       // Warung mother thrusts the red cloth over (serah -> cheer); he heaves it up
       // high with both hands (angkat cycle), cloth prop rises with his hands.
-      P.push({who: 'woman', p: [-0.6, 0, -0.3], view: 'side', dir: 1,
+      P.push({who: 'woman', p: [-0.6, 0, 0.1], view: 'side', dir: 1,
           ...seq(lf, [[0, 'serah', 'happy'], [Math.round(s.len * 0.55), 'bounce', 'grin']]),
           gaze: [0.55, 1.0, -0.2]},
-        {who: 'oldman', p: [0.5, 0, -0.15], act: 'angkat', expr: 'grin', gaze: [-0.6, 1.0, -0.3]});
+        {who: 'oldman', p: [0.5, 0, 0.25], act: 'angkat', expr: 'grin', gaze: [-0.6, 1.0, -0.3]});
       break;
     case 'dapurwarga':
       // Grandmother hands over then helps unfold her tablecloth wide (angkat);
       // he lifts his side too — the white cloth opens between them.
-      P.push({who: 'grandma', p: [-0.58, 0, -0.3], view: 'side', dir: 1,
+      P.push({who: 'grandma', p: [-0.58, 0, 0.1], view: 'side', dir: 1,
           ...seq(lf, [[0, 'serah', 'happy'], [Math.round(s.len * 0.45), 'angkat', 'grin']]),
           gaze: [0.55, 1.0, -0.2], seed: 3.1},
-        {who: 'oldman', p: [0.52, 0, -0.15], act: 'angkat', expr: 'happy', gaze: [-0.68, 1.0, -0.3], seed: 7.7});
+        {who: 'oldman', p: [0.52, 0, 0.25], act: 'angkat', expr: 'happy', gaze: [-0.68, 1.0, -0.3], seed: 7.7});
       break;
     case 'sekolahsumbang': {
       // Kids bounce and run in with white cloth; he heaves it overhead.
-      const [kx] = pathAt([[0, 1.2, -0.8], [Math.round(s.len * 0.5), 0.6, -0.75], [s.len, 0.6, -0.75]], lf);
-      P.push({who: 'oldman', p: [-0.55, 0, -0.15], act: 'angkat', expr: 'grin', gaze: [0.55, 0.8, -0.3]},
-        {who: 'kid', p: [0.48, 0, -0.25], act: 'bounce', expr: 'grin', gaze: [-0.55, 1.0, -0.2]},
-        {who: 'paperboy', p: [kx, 0, -0.75], view: 'side', dir: -1,
+      const [kx] = pathAt([[0, 1.2, -0.4], [Math.round(s.len * 0.5), 0.62, -0.35], [s.len, 0.62, -0.35]], lf);
+      P.push({who: 'oldman', p: [-0.55, 0, 0.25], act: 'angkat', expr: 'grin', gaze: [0.55, 0.8, -0.3]},
+        {who: 'kid', p: [0.48, 0, 0.15], act: 'bounce', expr: 'grin', gaze: [-0.55, 1.0, -0.2]},
+        {who: 'paperboy', p: [kx, 0, -0.35], view: 'side', dir: -1,
           ...seq(lf, [[0, 'lari', 'happy'], [Math.round(s.len * 0.52), 'bounce', 'grin']]),
           pace: 1.1, bg: true});
       break; }
     case 'lumbung':
       // Farmer heaves cloth out of the sack (angkat) and thrusts it over (serah);
       // tailor catches and lifts it (angkat, offset phase). Cloth arcs between them.
-      P.push({who: 'man', p: [-0.62, 0, -0.35], view: 'side', dir: 1,
+      P.push({who: 'man', p: [-0.62, 0, 0.05], view: 'side', dir: 1,
           ...seq(lf, [[0, 'angkat', 'proud'], [Math.round(s.len * 0.5), 'serah', 'happy']]),
           gaze: [0.6, 1.0, -0.2]},
-        {who: 'oldman', p: [0.54, 0, -0.15], act: 'angkat', expr: 'grin', gaze: [-0.72, 1.0, -0.35], seed: 5.3});
+        {who: 'oldman', p: [0.54, 0, 0.25], act: 'angkat', expr: 'grin', gaze: [-0.72, 1.0, -0.35], seed: 5.3});
       break;
     case 'balaidesa': {
       // He crouch-shuffles the whole length of the half-made flag pressing the tape
